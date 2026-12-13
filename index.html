@@ -4,7 +4,6 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
-  <!-- Скрипт TON Connect -->
   <script src="https://unpkg.com/@tonconnect/ui@latest/dist/tonconnect-ui.min.js"></script>
   <title>NFT Tap Game</title>
   <style>
@@ -13,12 +12,33 @@
       margin: 0; padding: 15px; display: flex; flex-direction: column;
       min-height: 100vh; align-items: center; user-select: none; box-sizing: border-box;
     }
+    
+    /* Скрываем главный экран, когда открыт профиль */
+    .main-screen { display: flex; flex-direction: column; align-items: center; width: 100%; }
+    .main-screen.hidden { display: none; }
+
+    /* Экран профиля */
+    .profile-screen {
+      display: none; flex-direction: column; align-items: center;
+      width: 100%; max-width: 400px; position: fixed; top: 0; left: 0;
+      height: 100vh; background: #17212b; z-index: 100; padding: 20px;
+      box-sizing: border-box; overflow-y: auto;
+    }
+    .profile-screen.active { display: flex; }
+    
+    .back-btn {
+      align-self: flex-start; background: #232e3c; color: white;
+      border: none; padding: 10px 15px; border-radius: 10px;
+      font-size: 14px; font-weight: bold; cursor: pointer; margin-bottom: 20px;
+    }
+
     .top-bar { display: flex; align-items: center; justify-content: space-between; width: 100%; max-width: 400px; margin-bottom: 15px; }
     .profile-info { display: flex; align-items: center; gap: 10px; cursor: pointer; background: #232e3c; padding: 5px 15px 5px 5px; border-radius: 20px; transition: background 0.2s; }
     .profile-info:hover { background: #2e3b4a; }
     .avatar { width: 36px; height: 36px; border-radius: 50%; background: #4caf50; display: flex; justify-content: center; align-items: center; font-size: 18px; font-weight: bold; overflow: hidden; }
     .avatar img { width: 100%; height: 100%; object-fit: cover; }
     .username { font-size: 14px; font-weight: bold; }
+
     .header { text-align: center; margin-top: 10px; }
     .balance { font-size: 48px; font-weight: 900; color: #ffd700; margin: 0; }
     .income { font-size: 14px; color: #8b9eb0; margin-bottom: 15px; }
@@ -46,7 +66,8 @@
     .daily-bonus p { margin: 0 0 10px 0; font-size: 12px; }
     .daily-bonus button { background: white; color: #c0392b; border: none; padding: 8px 20px; border-radius: 8px; font-weight: bold; cursor: pointer; font-size: 14px; }
     @keyframes popIn { 0% { transform: scale(0.5); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
-    .profile-card { background: #232e3c; padding: 20px; border-radius: 12px; text-align: center; border: 1px solid #2e3b4a; }
+    
+    .profile-card { background: #232e3c; padding: 20px; border-radius: 12px; text-align: center; border: 1px solid #2e3b4a; width: 100%; box-sizing: border-box; margin-top: 20px; }
     .profile-card .big-avatar { width: 80px; height: 80px; border-radius: 50%; background: #4caf50; margin: 0 auto 10px auto; display: flex; justify-content: center; align-items: center; font-size: 40px; overflow: hidden; }
     .profile-card .big-avatar img { width: 100%; height: 100%; object-fit: cover; }
     .friend-btn { background: #0088cc; color: white; border: none; padding: 15px; border-radius: 12px; font-size: 16px; font-weight: bold; cursor: pointer; width: 100%; margin-top: 15px; display: flex; justify-content: center; align-items: center; gap: 10px; }
@@ -62,72 +83,78 @@
 </head>
 <body>
 
-  <div class="top-bar">
-    <div class="profile-info" onclick="switchTab('profile')">
-      <div class="avatar" id="avatar-container">👤</div>
-      <div class="username" id="username-display">Игрок</div>
+  <!-- Главный экран -->
+  <div class="main-screen" id="main-screen">
+    <div class="top-bar">
+      <div class="profile-info" onclick="openProfile()">
+        <div class="avatar" id="avatar-container">👤</div>
+        <div class="username" id="username-display">Игрок</div>
+      </div>
+    </div>
+
+    <div class="header">
+      <div class="balance" id="balance">0</div>
+      <div class="income" id="income">0 в секунду</div>
+    </div>
+
+    <div class="daily-bonus" id="daily-bonus">
+      <h4>🎁 Ежедневный бонус!</h4>
+      <p id="daily-text">День 1: +500 очков</p>
+      <button onclick="claimDailyBonus()">Забрать</button>
+    </div>
+
+    <div class="energy-container">
+      <div class="energy-bar"><div class="energy-fill" id="energy-fill"></div></div>
+      <div id="energy-text">100/100</div>
+    </div>
+
+    <div id="tap-button">👆</div>
+
+    <div class="tabs">
+      <button class="tab-btn active" onclick="switchTab('shop')">Магазин</button>
+      <button class="tab-btn" onclick="switchTab('nft')">NFT</button>
+      <button class="tab-btn" onclick="switchTab('top')">ТОП</button>
+    </div>
+
+    <div class="content active" id="tab-shop">
+      <div class="item">
+        <div class="item-info"><h4>Улучшение клика</h4><p>+1 к силе тапа</p></div>
+        <button class="buy-btn" id="btn-upgrade" onclick="buyUpgrade()">Цена: 1000</button>
+      </div>
+      <div class="item">
+        <div class="item-info"><h4>Ферма NFT</h4><p>+5 очков в секунду</p></div>
+        <button class="buy-btn" id="btn-farm" onclick="buyFarm()">Цена: 5000</button>
+      </div>
+      <div class="item">
+        <div class="item-info"><h4>Ускоритель энергии</h4><p>Быстрее восстанавливается</p></div>
+        <button class="buy-btn" id="btn-regen" onclick="buyRegen()">Цена: 25000</button>
+      </div>
+      <div class="item">
+        <div class="item-info"><h4>Расширение бака</h4><p>+50 к максимуму энергии</p></div>
+        <button class="buy-btn" id="btn-max-energy" onclick="buyMaxEnergy()">Цена: 50000</button>
+      </div>
+    </div>
+
+    <div class="content" id="tab-nft">
+      <div class="item nft-item" id="nft-1">
+        <div class="item-info"><h4>Золотая карточка</h4><p>+10% к пассивному доходу</p></div>
+        <button class="buy-btn" id="btn-nft1" onclick="buyNFT(1, 100000)">Цена: 100 000</button>
+      </div>
+      <div class="item nft-item" id="nft-2">
+        <div class="item-info"><h4>Платиновый токен</h4><p>+50% к силе клика</p></div>
+        <button class="buy-btn" id="btn-nft2" onclick="buyNFT(2, 1000000)">Цена: 1 000 000</button>
+      </div>
+    </div>
+
+    <div class="content" id="tab-top">
+      <div id="leaderboard-list" style="width: 100%;"></div>
     </div>
   </div>
 
-  <div class="header">
-    <div class="balance" id="balance">0</div>
-    <div class="income" id="income">0 в секунду</div>
-  </div>
+  <!-- Экран профиля (на весь экран) -->
+  <div class="profile-screen" id="profile-screen">
+    <button class="back-btn" onclick="closeProfile()">← Назад в игру</button>
 
-  <div class="daily-bonus" id="daily-bonus">
-    <h4>🎁 Ежедневный бонус!</h4>
-    <p id="daily-text">День 1: +500 очков</p>
-    <button onclick="claimDailyBonus()">Забрать</button>
-  </div>
-
-  <div class="energy-container">
-    <div class="energy-bar"><div class="energy-fill" id="energy-fill"></div></div>
-    <div id="energy-text">100/100</div>
-  </div>
-
-  <div id="tap-button">👆</div>
-
-  <div class="tabs">
-    <button class="tab-btn active" onclick="switchTab('shop')">Магазин</button>
-    <button class="tab-btn" onclick="switchTab('nft')">NFT</button>
-    <button class="tab-btn" onclick="switchTab('top')">ТОП</button>
-  </div>
-
-  <div class="content active" id="tab-shop">
-    <div class="item">
-      <div class="item-info"><h4>Улучшение клика</h4><p>+1 к силе тапа</p></div>
-      <button class="buy-btn" id="btn-upgrade" onclick="buyUpgrade()">Цена: 50</button>
-    </div>
-    <div class="item">
-      <div class="item-info"><h4>Ферма NFT</h4><p>+1 очко в секунду</p></div>
-      <button class="buy-btn" id="btn-farm" onclick="buyFarm()">Цена: 200</button>
-    </div>
-    <div class="item">
-      <div class="item-info"><h4>Ускоритель энергии</h4><p>Быстрее восстанавливается</p></div>
-      <button class="buy-btn" id="btn-regen" onclick="buyRegen()">Цена: 500</button>
-    </div>
-    <div class="item">
-      <div class="item-info"><h4>Расширение бака</h4><p>+50 к максимуму энергии</p></div>
-      <button class="buy-btn" id="btn-max-energy" onclick="buyMaxEnergy()">Цена: 1000</button>
-    </div>
-  </div>
-
-  <div class="content" id="tab-nft">
-    <div class="item nft-item" id="nft-1">
-      <div class="item-info"><h4>Золотая карточка</h4><p>+10% к пассивному доходу</p></div>
-      <button class="buy-btn" id="btn-nft1" onclick="buyNFT(1, 1000)">Цена: 1000</button>
-    </div>
-    <div class="item nft-item" id="nft-2">
-      <div class="item-info"><h4>Платиновый токен</h4><p>+50% к силе клика</p></div>
-      <button class="buy-btn" id="btn-nft2" onclick="buyNFT(2, 10000)">Цена: 10 000</button>
-    </div>
-  </div>
-
-  <div class="content" id="tab-top">
-    <div id="leaderboard-list" style="width: 100%;"></div>
-  </div>
-
-  <div class="content" id="tab-profile">
     <div class="profile-card">
       <div class="big-avatar" id="big-avatar-container">👤</div>
       <h3 id="profile-name">Игрок</h3>
@@ -137,10 +164,8 @@
         🤝 Пригласить друга (+10 000 очков)
       </button>
       
-      <!-- Контейнер для кошелька -->
       <div id="ton-connect-container" style="margin-top: 10px; width: 100%;"></div>
       
-      <!-- Кнопка минта NFT -->
       <button id="mint-btn" class="friend-btn" style="background: #4caf50; display: none;" onclick="mintNFT()">
         💎 Заминтить NFT (0.1 TON)
       </button>
@@ -201,23 +226,20 @@
 
       try {
         const transaction = {
-          validUntil: Math.floor(Date.now() / 1000) + 600, // 10 минут на подтверждение
+          validUntil: Math.floor(Date.now() / 1000) + 600,
           messages: [
             {
-              address: "UQAjJmY3mkeQaphWKr29BVHhrUdE-iqKFiumMQFkc0FRTWCZ", // Твой адрес
-              amount: "100000000", // 0.1 TON (в нанотонах)
+              address: "UQAjJmY3mkeQaphWKr29BVHhrUdE-iqKFiumMQFkc0FRTWCZ",
+              amount: "100000000", // 0.1 TON
             }
           ]
         };
 
-        // Отправляем транзакцию
         const result = await tonConnectUI.sendTransaction(transaction);
         console.log("Транзакция успешна:", result);
 
         alert("NFT успешно заминчен! Транзакция отправлена.");
-        
-        // Сохраняем статус (для теста)
-        state.nfts.push(999); // ID 999 = минт через кошелёк
+        state.nfts.push(999);
         saveGame();
         
         if (tg) tg.HapticFeedback.notificationOccurred('success');
@@ -239,20 +261,20 @@
     const userPhoto = tg?.initDataUnsafe?.user?.photo_url || null;
 
     const leaderboardData = [
-      { name: "Алексей", score: 500000 }, { name: "Мария", score: 350000 },
-      { name: "Dmitry", score: 200000 }, { name: "Иван", score: 120000 },
-      { name: "Саша", score: 80000 }, { name: "Кот", score: 50000 },
-      { name: "Пельмень", score: 25000 }, { name: "Аня", score: 10000 }
+      { name: "Алексей", score: 5000000 }, { name: "Мария", score: 3500000 },
+      { name: "Dmitry", score: 2000000 }, { name: "Иван", score: 1200000 },
+      { name: "Саша", score: 800000 }, { name: "Кот", score: 500000 },
+      { name: "Пельмень", score: 250000 }, { name: "Аня", score: 100000 }
     ];
 
     let state = {
       score: 0, energy: BASE_MAX_ENERGY, lastUpdate: Date.now(),
       tapPower: 1, farmLevel: 0, regenLevel: 0, maxEnergyLevel: 0,
-      upgradeCost: 50, farmCost: 200, regenCost: 500, maxEnergyCost: 1000,
+      upgradeCost: 1000, farmCost: 5000, regenCost: 25000, maxEnergyCost: 50000,
       nfts: [], dailyDay: 0, lastBonusDate: "", referredBy: null, referralsCount: 0
     };
 
-    const saved = localStorage.getItem('tapEnergyUpgradeStateV7');
+    const saved = localStorage.getItem('tapEnergyUpgradeStateV8');
     if (saved) {
       state = JSON.parse(saved);
       const now = Date.now();
@@ -266,7 +288,7 @@
         state.lastUpdate = now;
       }
       
-      let farmIncome = state.farmLevel;
+      let farmIncome = state.farmLevel * 5;
       if (state.nfts.includes(1)) farmIncome = Math.floor(farmIncome * 1.1);
       const farmIncomePassed = Math.floor(secondsPassed) * farmIncome;
       if (farmIncomePassed > 0) state.score += farmIncomePassed;
@@ -363,12 +385,12 @@
 
     function saveGame() {
       state.lastUpdate = Date.now();
-      localStorage.setItem('tapEnergyUpgradeStateV7', JSON.stringify(state));
+      localStorage.setItem('tapEnergyUpgradeStateV8', JSON.stringify(state));
     }
 
     function updateUI() {
       const currentMaxEnergy = BASE_MAX_ENERGY + (state.maxEnergyLevel * ENERGY_STEP);
-      let farmIncome = state.farmLevel;
+      let farmIncome = state.farmLevel * 5;
       if (state.nfts.includes(1)) farmIncome = Math.floor(farmIncome * 1.1);
       
       document.getElementById('balance').textContent = state.score.toLocaleString('ru-RU');
@@ -408,7 +430,7 @@
           document.getElementById(`btn-nft${id}`).textContent = 'Куплено';
           document.getElementById(`btn-nft${id}`).disabled = true;
         } else {
-          const price = id === 1 ? 1000 : 10000;
+          const price = id === 1 ? 100000 : 1000000;
           document.getElementById(`btn-nft${id}`).disabled = state.score < price;
         }
       });
@@ -432,7 +454,7 @@
       if (state.score >= state.upgradeCost) {
         state.score -= state.upgradeCost;
         state.tapPower++;
-        state.upgradeCost = Math.floor(state.upgradeCost * 1.5);
+        state.upgradeCost = Math.floor(state.upgradeCost * 1.8);
         updateUI();
       }
     }
@@ -441,7 +463,7 @@
       if (state.score >= state.farmCost) {
         state.score -= state.farmCost;
         state.farmLevel++;
-        state.farmCost = Math.floor(state.farmCost * 1.8);
+        state.farmCost = Math.floor(state.farmCost * 1.7);
         updateUI();
       }
     }
@@ -459,7 +481,7 @@
       if (state.score >= state.maxEnergyCost) {
         state.score -= state.maxEnergyCost;
         state.maxEnergyLevel++;
-        state.maxEnergyCost = Math.floor(state.maxEnergyCost * 1.7);
+        state.maxEnergyCost = Math.floor(state.maxEnergyCost * 1.8);
         const currentMaxEnergy = BASE_MAX_ENERGY + (state.maxEnergyLevel * ENERGY_STEP);
         state.energy = currentMaxEnergy;
         if (tg) tg.HapticFeedback.notificationOccurred('success');
@@ -489,9 +511,17 @@
       } else if (tab === 'top') {
         document.querySelectorAll('.tab-btn')[2].classList.add('active');
         document.getElementById('tab-top').classList.add('active');
-      } else if (tab === 'profile') {
-        document.getElementById('tab-profile').classList.add('active');
       }
+    }
+
+    function openProfile() {
+      document.getElementById('main-screen').classList.add('hidden');
+      document.getElementById('profile-screen').classList.add('active');
+    }
+
+    function closeProfile() {
+      document.getElementById('profile-screen').classList.remove('active');
+      document.getElementById('main-screen').classList.remove('hidden');
     }
 
     setInterval(() => {
@@ -513,7 +543,7 @@
       }
 
       if (state.farmLevel > 0) {
-        let farmIncome = state.farmLevel;
+        let farmIncome = state.farmLevel * 5;
         if (state.nfts.includes(1)) farmIncome = Math.floor(farmIncome * 1.1);
         state.score += farmIncome;
         changed = true;
