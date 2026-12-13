@@ -38,7 +38,8 @@
 
     .header { text-align: center; margin-top: 10px; }
     .rank-title { font-size: 16px; font-weight: bold; color: #ffd700; margin-bottom: 5px; text-transform: uppercase; letter-spacing: 1px; }
-    .balance { font-size: 48px; font-weight: 900; color: white; margin: 0; }
+    .balance { font-size: 48px; font-weight: 900; color: white; margin: 0; transition: transform 0.1s; }
+    .balance.bump { transform: scale(1.1); }
     .income { font-size: 14px; color: #8b9eb0; margin-bottom: 15px; }
     
     .energy-container { width: 100%; max-width: 300px; display: flex; align-items: center; gap: 10px; margin-bottom: 15px; }
@@ -47,7 +48,7 @@
     #energy-text { font-weight: bold; color: #f1c40f; font-size: 14px; min-width: 60px; text-align: right; }
     
     #tap-button { width: 160px; height: 160px; border-radius: 50%; background: radial-gradient(circle at 30% 30%, #3a6b9c, #1c3551); border: 4px solid #4c84b8; display: flex; justify-content: center; align-items: center; font-size: 70px; cursor: pointer; transition: transform 0.05s; margin: 10px 0; box-shadow: 0 8px 0 #112133, 0 15px 20px rgba(0,0,0,0.4); }
-    #tap-button:active { transform: translateY(4px); box-shadow: 0 4px 0 #112133; }
+    #tap-button:active { transform: translateY(4px) scale(0.95); box-shadow: 0 4px 0 #112133; }
     #tap-button.disabled { opacity: 0.5; pointer-events: none; }
     
     .tabs { display: flex; gap: 5px; margin-bottom: 15px; width: 100%; max-width: 400px; }
@@ -69,13 +70,28 @@
     .daily-bonus h4 { margin: 0 0 5px 0; font-size: 16px; }
     .daily-bonus p { margin: 0 0 10px 0; font-size: 12px; }
     .daily-bonus button { background: white; color: #c0392b; border: none; padding: 8px 20px; border-radius: 8px; font-weight: bold; cursor: pointer; font-size: 14px; }
-    @keyframes popIn { 0% { transform: scale(0.5); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
     
+    .quests-container { display: flex; flex-direction: column; gap: 10px; width: 100%; }
+    .quest { background: #232e3c; padding: 15px; border-radius: 12px; display: flex; justify-content: space-between; align-items: center; border: 1px solid #2e3b4a; }
+    .quest-info h4 { margin: 0 0 5px 0; font-size: 15px; }
+    .quest-info p { margin: 0; font-size: 12px; color: #8b9eb0; }
+    .claim-btn { background: #f1c40f; color: #000; border: none; padding: 8px 15px; border-radius: 8px; font-weight: bold; cursor: pointer; font-size: 12px; }
+    .claim-btn:disabled { background: #2c3e50; color: #7f8c8d; cursor: not-allowed; }
+    .claim-btn.done { background: #4caf50; color: white; }
+
+    .modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.8); z-index: 200; justify-content: center; align-items: center; }
+    .modal.active { display: flex; }
+    .modal-content { background: #232e3c; padding: 30px; border-radius: 20px; text-align: center; max-width: 300px; border: 2px solid #ffd700; }
+    .modal-content h2 { font-size: 24px; margin: 0 0 10px 0; }
+    .modal-content p { font-size: 16px; color: #8b9eb0; margin: 0 0 20px 0; }
+    .modal-content button { background: #4caf50; color: white; border: none; padding: 12px 30px; border-radius: 10px; font-weight: bold; font-size: 16px; cursor: pointer; }
+
     .profile-card { background: #232e3c; padding: 20px; border-radius: 12px; text-align: center; border: 1px solid #2e3b4a; width: 100%; box-sizing: border-box; margin-top: 20px; }
     .profile-card .big-avatar { width: 80px; height: 80px; border-radius: 50%; background: #4caf50; margin: 0 auto 10px auto; display: flex; justify-content: center; align-items: center; font-size: 40px; overflow: hidden; }
     .profile-card .big-avatar img { width: 100%; height: 100%; object-fit: cover; }
     .friend-btn { background: #0088cc; color: white; border: none; padding: 15px; border-radius: 12px; font-size: 16px; font-weight: bold; cursor: pointer; width: 100%; margin-top: 15px; display: flex; justify-content: center; align-items: center; gap: 10px; }
     .stars-btn { background: #f1c40f; color: #000; border: none; padding: 15px; border-radius: 12px; font-size: 16px; font-weight: bold; cursor: pointer; width: 100%; margin-top: 10px; display: flex; justify-content: center; align-items: center; gap: 10px; }
+    .reset-btn { background: #e74c3c; color: white; border: none; padding: 10px; border-radius: 10px; font-size: 14px; font-weight: bold; cursor: pointer; width: 100%; margin-top: 20px; }
     .friend-stats { margin-top: 15px; font-size: 14px; color: #8b9eb0; }
     
     .leaderboard-item { display: flex; align-items: center; justify-content: space-between; background: #232e3c; padding: 12px 15px; border-radius: 10px; margin-bottom: 8px; border: 1px solid #2e3b4a; font-size: 15px; }
@@ -85,6 +101,9 @@
     .leaderboard-score { color: #ffd700; font-weight: bold; }
     .medal { font-size: 18px; margin-right: 5px; }
     .error-text { color: #e74c3c; font-size: 12px; margin-top: 10px; word-break: break-all; }
+
+    @keyframes popIn { 0% { transform: scale(0.5); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
+    @keyframes slideUp { 0% { transform: translateY(100%); opacity: 0; } 100% { transform: translateY(0); opacity: 1; } }
   </style>
 </head>
 <body>
@@ -119,6 +138,7 @@
     <div class="tabs">
       <button class="tab-btn active" onclick="switchTab('shop')">Магазин</button>
       <button class="tab-btn" onclick="switchTab('nft')">NFT</button>
+      <button class="tab-btn" onclick="switchTab('quests')">Квесты</button>
       <button class="tab-btn" onclick="switchTab('top')">ТОП</button>
     </div>
 
@@ -156,6 +176,12 @@
       </div>
     </div>
 
+    <div class="content" id="tab-quests">
+      <div class="quests-container" id="quests-list">
+        <!-- Квесты будут добавлены через JS -->
+      </div>
+    </div>
+
     <div class="content" id="tab-top">
       <div id="leaderboard-list" style="width: 100%;"></div>
     </div>
@@ -189,6 +215,17 @@
       <div class="friend-stats">
         Приглашено друзей: <b id="ref-count">0</b>
       </div>
+      
+      <button class="reset-btn" onclick="resetGame()">Сбросить прогресс</button>
+    </div>
+  </div>
+
+  <!-- Модальное окно для сундука -->
+  <div class="modal" id="lootbox-modal">
+    <div class="modal-content">
+      <h2 id="lootbox-title">🎉 Поздравляем!</h2>
+      <p id="lootbox-message">Вы выиграли...</p>
+      <button onclick="closeLootbox()">Забрать</button>
     </div>
   </div>
 
@@ -199,16 +236,30 @@
     let tonConnectUI = null;
     let walletAddress = null;
 
+    // --- ЗВУКИ (Генерация через Web Audio API) ---
+    const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    function playSound(freq, type, duration) {
+      try {
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+        gain.gain.setValueAtTime(0.1, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + duration);
+      } catch (e) {}
+    }
+
     setTimeout(() => {
       try {
-        if (typeof TON_CONNECT_UI === 'undefined') {
-          throw new Error("Библиотека TON_CONNECT_UI не загрузилась");
-        }
+        if (typeof TON_CONNECT_UI === 'undefined') throw new Error("Библиотека не загрузилась");
         tonConnectUI = new TON_CONNECT_UI.TonConnectUI({
           manifestUrl: 'https://dreamyroseman.github.io/mygamenft/tonconnect-manifest.json',
           buttonRootId: 'ton-connect-container'
         });
-
         tonConnectUI.onStatusChange((wallet) => {
           if (wallet) {
             walletAddress = wallet.account.address;
@@ -227,34 +278,25 @@
     }, 500);
 
     async function mintNFT() {
-      if (!tonConnectUI || !walletAddress) {
-        alert("Сначала подключите кошелёк!");
-        return;
-      }
+      if (!tonConnectUI || !walletAddress) return alert("Сначала подключите кошелёк!");
       try {
         const transaction = {
           validUntil: Math.floor(Date.now() / 1000) + 600,
           messages: [{ address: "UQAjJmY3mkeQaphWKr29BVHhrUdE-iqKFiumMQFkc0FRTWCZ", amount: "100000000" }]
         };
-        const result = await tonConnectUI.sendTransaction(transaction);
+        await tonConnectUI.sendTransaction(transaction);
         alert("NFT успешно заминчен!");
         state.nfts.push(999);
         saveGame();
         if (tg) tg.HapticFeedback.notificationOccurred('success');
-      } catch (e) {
-        alert("Ошибка при минте: " + e.message);
-      }
+      } catch (e) { alert("Ошибка: " + e.message); }
     }
 
     function buyWithStars() {
-      if (tg && tg.openInvoice) {
-        alert("Это тестовая покупка. В реальности здесь откроется окно оплаты Telegram Stars. Начисляем 10000 очков!");
-        state.score += 10000;
-        updateUI();
-        if (tg) tg.HapticFeedback.notificationOccurred('success');
-      } else {
-        alert("Покупка звёзд доступна только внутри Telegram.");
-      }
+      alert("Тестовая покупка! Начисляем 10000 очков.");
+      state.score += 10000;
+      updateUI();
+      if (tg) tg.HapticFeedback.notificationOccurred('success');
     }
 
     const BASE_MAX_ENERGY = 100;
@@ -282,14 +324,22 @@
       { name: "NFT-Кит", score: 100000000 }
     ];
 
+    // Список квестов
+    const questsData = [
+      { id: 'q1', title: 'Сделай 500 тапов', target: 500, reward: 10000, type: 'taps' },
+      { id: 'q2', title: 'Купи 3 улучшения', target: 3, reward: 25000, type: 'upgrades' },
+      { id: 'q3', title: 'Загляни в игру', target: 1, reward: 5000, type: 'login' }
+    ];
+
     let state = {
       score: 0, energy: BASE_MAX_ENERGY, lastUpdate: Date.now(),
       tapPower: 1, farmLevel: 0, regenLevel: 0, maxEnergyLevel: 0,
       upgradeCost: 1000, farmCost: 5000, regenCost: 25000, maxEnergyCost: 50000,
-      nfts: [], dailyDay: 0, lastBonusDate: "", referredBy: null, referralsCount: 0
+      nfts: [], dailyDay: 0, lastBonusDate: "", referredBy: null, referralsCount: 0,
+      totalTaps: 0, totalUpgrades: 0, completedQuests: []
     };
 
-    const saved = localStorage.getItem('tapEnergyUpgradeStateV10');
+    const saved = localStorage.getItem('tapEnergyUpgradeStateV11');
     if (saved) {
       state = JSON.parse(saved);
       const now = Date.now();
@@ -302,7 +352,6 @@
         state.energy = Math.min(currentMaxEnergy, state.energy + energyToAdd);
         state.lastUpdate = now;
       }
-      
       let farmIncome = state.farmLevel * 5;
       if (state.nfts.includes(1)) farmIncome = Math.floor(farmIncome * 1.1);
       const farmIncomePassed = Math.floor(secondsPassed) * farmIncome;
@@ -336,23 +385,16 @@
     function shareGame() {
       if (tg) {
         const link = `https://t.me/my_nftgame_bot?startapp=${userId}`;
-        const text = `Привет! Заходи в мою игру, тапай и получай NFT! Я уже заработал кучу очков.`;
+        const text = `Заходи в мою игру!`;
         tg.openTelegramLink(`https://t.me/share/url?url=${encodeURIComponent(link)}&text=${encodeURIComponent(text)}`);
-      } else {
-        alert("Приглашение доступно только в Telegram!");
-      }
+      } else { alert("Только в Telegram!"); }
     }
 
     function updateLeaderboard() {
       const list = [...leaderboardData, { name: userName, score: state.score, you: true }];
       list.sort((a, b) => b.score - a.score);
-      
-      const html = list.map((player, index) => {
-        let medal = '';
-        if (index === 0) medal = '🥇 ';
-        if (index === 1) medal = '🥈 ';
-        if (index === 2) medal = '🥉 ';
-        
+      document.getElementById('leaderboard-list').innerHTML = list.map((player, index) => {
+        let medal = index === 0 ? '🥇 ' : index === 1 ? '🥈 ' : index === 2 ? '🥉 ' : '';
         const youClass = player.you ? 'you' : '';
         return `
           <div class="leaderboard-item ${youClass}">
@@ -362,16 +404,49 @@
           </div>
         `;
       }).join('');
-      
-      document.getElementById('leaderboard-list').innerHTML = html;
     }
 
     function updateRank() {
       let currentRank = ranks[0];
-      for (let r of ranks) {
-        if (state.score >= r.score) currentRank = r;
-      }
+      for (let r of ranks) { if (state.score >= r.score) currentRank = r; }
       document.getElementById('rank-display').textContent = currentRank.name;
+    }
+
+    function renderQuests() {
+      const list = document.getElementById('quests-list');
+      list.innerHTML = questsData.map(q => {
+        const isCompleted = state.completedQuests.includes(q.id);
+        let currentProgress = 0;
+        if (q.type === 'taps') currentProgress = state.totalTaps;
+        if (q.type === 'upgrades') currentProgress = state.totalUpgrades;
+        if (q.type === 'login') currentProgress = 1;
+
+        const canClaim = currentProgress >= q.target && !isCompleted;
+
+        return `
+          <div class="quest">
+            <div class="quest-info">
+              <h4>${q.title}</h4>
+              <p>Награда: ${q.reward.toLocaleString('ru-RU')} очков (${Math.min(currentProgress, q.target)}/${q.target})</p>
+            </div>
+            <button class="claim-btn ${isCompleted ? 'done' : ''}" 
+                    onclick="claimQuest('${q.id}', ${q.reward})" 
+                    ${(!canClaim) ? 'disabled' : ''}>
+              ${isCompleted ? 'Выполнено' : 'Забрать'}
+            </button>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function claimQuest(id, reward) {
+      if (!state.completedQuests.includes(id)) {
+        state.score += reward;
+        state.completedQuests.push(id);
+        if (tg) tg.HapticFeedback.notificationOccurred('success');
+        playSound(600, 'sine', 0.2);
+        updateUI();
+      }
     }
 
     function checkDailyBonus() {
@@ -381,26 +456,21 @@
         return;
       }
       if (state.lastBonusDate) {
-        const lastDate = new Date(state.lastBonusDate);
-        const diffTime = Math.abs(new Date() - lastDate);
-        const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+        const diffDays = Math.ceil(Math.abs(new Date() - new Date(state.lastBonusDate)) / (1000 * 60 * 60 * 24));
         if (diffDays > 1) state.dailyDay = 0;
       }
-      const bonusEl = document.getElementById('daily-bonus');
-      const textEl = document.getElementById('daily-text');
-      textEl.textContent = `День ${state.dailyDay + 1}: +${DAILY_REWARDS[state.dailyDay].toLocaleString('ru-RU')} очков`;
-      bonusEl.classList.add('show');
+      document.getElementById('daily-text').textContent = `День ${state.dailyDay + 1}: +${DAILY_REWARDS[state.dailyDay].toLocaleString('ru-RU')} очков`;
+      document.getElementById('daily-bonus').classList.add('show');
     }
 
     function claimDailyBonus() {
       const today = new Date().toLocaleDateString('ru-RU');
       if (state.lastBonusDate === today) return;
-      const reward = DAILY_REWARDS[state.dailyDay];
-      state.score += reward;
+      state.score += DAILY_REWARDS[state.dailyDay];
       state.lastBonusDate = today;
-      if (state.dailyDay < DAILY_REWARDS.length - 1) state.dailyDay++;
-      else state.dailyDay = 0;
+      state.dailyDay = state.dailyDay < DAILY_REWARDS.length - 1 ? state.dailyDay + 1 : 0;
       if (tg) tg.HapticFeedback.notificationOccurred('success');
+      playSound(800, 'sine', 0.3);
       document.getElementById('daily-bonus').classList.remove('show');
       saveGame();
       updateUI();
@@ -408,7 +478,7 @@
 
     function saveGame() {
       state.lastUpdate = Date.now();
-      localStorage.setItem('tapEnergyUpgradeStateV10', JSON.stringify(state));
+      localStorage.setItem('tapEnergyUpgradeStateV11', JSON.stringify(state));
     }
 
     function updateUI() {
@@ -418,8 +488,8 @@
       
       document.getElementById('balance').textContent = state.score.toLocaleString('ru-RU');
       document.getElementById('income').textContent = `${farmIncome} в секунду`;
-      
       updateRank();
+      renderQuests();
       
       const energyPercent = (state.energy / currentMaxEnergy) * 100;
       document.getElementById('energy-fill').style.width = energyPercent + '%';
@@ -458,8 +528,7 @@
           document.getElementById(`btn-nft${id}`).textContent = 'Куплено';
           document.getElementById(`btn-nft${id}`).disabled = true;
         } else {
-          const price = id === 1 ? 100000 : 1000000;
-          document.getElementById(`btn-nft${id}`).disabled = state.score < price;
+          document.getElementById(`btn-nft${id}`).disabled = state.score < (id === 1 ? 100000 : 1000000);
         }
       });
 
@@ -471,10 +540,17 @@
     document.getElementById('tap-button').addEventListener('click', () => {
       if (state.energy <= 0) return;
       state.energy--;
+      state.totalTaps++;
       let power = state.tapPower;
       if (state.nfts.includes(2)) power = Math.floor(power * 1.5);
       state.score += power;
+      
+      const balEl = document.getElementById('balance');
+      balEl.classList.add('bump');
+      setTimeout(() => balEl.classList.remove('bump'), 100);
+
       if (tg && tg.HapticFeedback) tg.HapticFeedback.impactOccurred('light');
+      playSound(400 + Math.random() * 100, 'triangle', 0.05);
       updateUI();
     });
 
@@ -482,6 +558,7 @@
       if (state.score >= state.upgradeCost) {
         state.score -= state.upgradeCost;
         state.tapPower++;
+        state.totalUpgrades++;
         state.upgradeCost = Math.floor(state.upgradeCost * 1.8);
         updateUI();
       }
@@ -491,6 +568,7 @@
       if (state.score >= state.farmCost) {
         state.score -= state.farmCost;
         state.farmLevel++;
+        state.totalUpgrades++;
         state.farmCost = Math.floor(state.farmCost * 1.7);
         updateUI();
       }
@@ -510,8 +588,7 @@
         state.score -= state.maxEnergyCost;
         state.maxEnergyLevel++;
         state.maxEnergyCost = Math.floor(state.maxEnergyCost * 1.8);
-        const currentMaxEnergy = BASE_MAX_ENERGY + (state.maxEnergyLevel * ENERGY_STEP);
-        state.energy = currentMaxEnergy;
+        state.energy = BASE_MAX_ENERGY + (state.maxEnergyLevel * ENERGY_STEP);
         if (tg) tg.HapticFeedback.notificationOccurred('success');
         updateUI();
       }
@@ -520,32 +597,45 @@
     function openLootbox() {
       if (state.score < 10000) return;
       state.score -= 10000;
-      
       const roll = Math.random();
-      let message = "";
+      
+      const modal = document.getElementById('lootbox-modal');
+      const title = document.getElementById('lootbox-title');
+      const msg = document.getElementById('lootbox-message');
+      
+      modal.classList.add('active');
       
       if (roll < 0.05) {
         state.score += 100000;
-        message = "🎉 ДЖЕКПОТ! Вы выиграли 100 000 очков!";
+        title.textContent = "🎉 ДЖЕКПОТ!";
+        msg.textContent = "Вы выиграли 100 000 очков!";
+        playSound(1200, 'sine', 0.5);
         if (tg) tg.HapticFeedback.notificationOccurred('success');
       } else if (roll < 0.20) {
         state.tapPower += 2;
-        message = "⚡ Выпал бафф! Сила клика увеличена на +2 навсегда!";
+        title.textContent = "⚡ БАФФ!";
+        msg.textContent = "Сила клика +2 навсегда!";
+        playSound(900, 'square', 0.3);
         if (tg) tg.HapticFeedback.notificationOccurred('success');
       } else {
         const bonus = Math.floor(Math.random() * 10000) + 5000;
         state.score += bonus;
-        message = `😐 Вы выиграли ${bonus.toLocaleString('ru-RU')} очков.`;
+        title.textContent = "🎁 Выигрыш";
+        msg.textContent = `Вы выиграли ${bonus.toLocaleString('ru-RU')} очков.`;
+        playSound(500, 'sine', 0.2);
       }
-      
-      alert(message);
       updateUI();
+    }
+
+    function closeLootbox() {
+      document.getElementById('lootbox-modal').classList.remove('active');
     }
 
     function buyNFT(id, price) {
       if (state.score >= price && !state.nfts.includes(id)) {
         state.score -= price;
         state.nfts.push(id);
+        state.totalUpgrades++;
         if (tg) tg.HapticFeedback.notificationOccurred('success');
         updateUI();
       }
@@ -555,16 +645,10 @@
       document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
       document.querySelectorAll('.content').forEach(c => c.classList.remove('active'));
       
-      if (tab === 'shop') {
-        document.querySelectorAll('.tab-btn')[0].classList.add('active');
-        document.getElementById('tab-shop').classList.add('active');
-      } else if (tab === 'nft') {
-        document.querySelectorAll('.tab-btn')[1].classList.add('active');
-        document.getElementById('tab-nft').classList.add('active');
-      } else if (tab === 'top') {
-        document.querySelectorAll('.tab-btn')[2].classList.add('active');
-        document.getElementById('tab-top').classList.add('active');
-      }
+      const tabs = ['shop', 'nft', 'quests', 'top'];
+      const index = tabs.indexOf(tab);
+      document.querySelectorAll('.tab-btn')[index].classList.add('active');
+      document.getElementById('tab-' + tab).classList.add('active');
     }
 
     function openProfile() {
@@ -575,6 +659,13 @@
     function closeProfile() {
       document.getElementById('profile-screen').classList.remove('active');
       document.getElementById('main-screen').classList.remove('hidden');
+    }
+
+    function resetGame() {
+      if (confirm("Ты точно хочешь сбросить весь прогресс?")) {
+        localStorage.removeItem('tapEnergyUpgradeStateV11');
+        location.reload();
+      }
     }
 
     setInterval(() => {
@@ -609,4 +700,4 @@
     updateUI();
   </script>
 </body>
-</html> 
+</html>
