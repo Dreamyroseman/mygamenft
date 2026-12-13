@@ -37,26 +37,33 @@
     .username { font-size: 14px; font-weight: bold; }
 
     .header { text-align: center; margin-top: 10px; }
-    .balance { font-size: 48px; font-weight: 900; color: #ffd700; margin: 0; }
+    .rank-title { font-size: 16px; font-weight: bold; color: #ffd700; margin-bottom: 5px; text-transform: uppercase; letter-spacing: 1px; }
+    .balance { font-size: 48px; font-weight: 900; color: white; margin: 0; }
     .income { font-size: 14px; color: #8b9eb0; margin-bottom: 15px; }
+    
     .energy-container { width: 100%; max-width: 300px; display: flex; align-items: center; gap: 10px; margin-bottom: 15px; }
     .energy-bar { flex: 1; height: 16px; background: #232e3c; border-radius: 10px; overflow: hidden; }
     .energy-fill { height: 100%; background: #f1c40f; width: 100%; transition: width 0.2s linear; }
     #energy-text { font-weight: bold; color: #f1c40f; font-size: 14px; min-width: 60px; text-align: right; }
+    
     #tap-button { width: 160px; height: 160px; border-radius: 50%; background: radial-gradient(circle at 30% 30%, #3a6b9c, #1c3551); border: 4px solid #4c84b8; display: flex; justify-content: center; align-items: center; font-size: 70px; cursor: pointer; transition: transform 0.05s; margin: 10px 0; box-shadow: 0 8px 0 #112133, 0 15px 20px rgba(0,0,0,0.4); }
     #tap-button:active { transform: translateY(4px); box-shadow: 0 4px 0 #112133; }
     #tap-button.disabled { opacity: 0.5; pointer-events: none; }
+    
     .tabs { display: flex; gap: 5px; margin-bottom: 15px; width: 100%; max-width: 400px; }
     .tab-btn { flex: 1; background: #232e3c; color: #8b9eb0; border: none; padding: 12px 5px; border-radius: 10px; font-weight: bold; cursor: pointer; transition: 0.2s; font-size: 13px; }
     .tab-btn.active { background: #4caf50; color: white; }
+    
     .content { width: 100%; max-width: 400px; display: none; flex-direction: column; gap: 10px; padding-bottom: 20px; }
     .content.active { display: flex; }
+    
     .item { background: #232e3c; padding: 15px; border-radius: 12px; display: flex; justify-content: space-between; align-items: center; border: 1px solid #2e3b4a; }
     .item-info h4 { margin: 0 0 5px 0; font-size: 15px; }
     .item-info p { margin: 0; font-size: 12px; color: #8b9eb0; }
     .buy-btn { background: #4caf50; color: white; border: none; padding: 10px 15px; border-radius: 8px; font-weight: bold; cursor: pointer; white-space: nowrap; }
     .buy-btn:disabled { background: #2c3e50; color: #7f8c8d; cursor: not-allowed; }
     .nft-item { background: linear-gradient(135deg, #2b5278, #17212b); border: 2px solid #ffd700; }
+    
     .daily-bonus { display: none; background: linear-gradient(135deg, #e74c3c, #c0392b); padding: 15px; border-radius: 12px; width: 100%; max-width: 400px; text-align: center; margin-bottom: 15px; box-shadow: 0 4px 15px rgba(231, 76, 60, 0.4); }
     .daily-bonus.show { display: block; animation: popIn 0.5s ease-out; }
     .daily-bonus h4 { margin: 0 0 5px 0; font-size: 16px; }
@@ -68,7 +75,9 @@
     .profile-card .big-avatar { width: 80px; height: 80px; border-radius: 50%; background: #4caf50; margin: 0 auto 10px auto; display: flex; justify-content: center; align-items: center; font-size: 40px; overflow: hidden; }
     .profile-card .big-avatar img { width: 100%; height: 100%; object-fit: cover; }
     .friend-btn { background: #0088cc; color: white; border: none; padding: 15px; border-radius: 12px; font-size: 16px; font-weight: bold; cursor: pointer; width: 100%; margin-top: 15px; display: flex; justify-content: center; align-items: center; gap: 10px; }
+    .stars-btn { background: #f1c40f; color: #000; border: none; padding: 15px; border-radius: 12px; font-size: 16px; font-weight: bold; cursor: pointer; width: 100%; margin-top: 10px; display: flex; justify-content: center; align-items: center; gap: 10px; }
     .friend-stats { margin-top: 15px; font-size: 14px; color: #8b9eb0; }
+    
     .leaderboard-item { display: flex; align-items: center; justify-content: space-between; background: #232e3c; padding: 12px 15px; border-radius: 10px; margin-bottom: 8px; border: 1px solid #2e3b4a; font-size: 15px; }
     .leaderboard-item.you { border-color: #ffd700; background: rgba(255, 215, 0, 0.1); font-weight: bold; }
     .leaderboard-rank { font-weight: bold; color: #8b9eb0; width: 25px; text-align: center; }
@@ -89,6 +98,7 @@
     </div>
 
     <div class="header">
+      <div class="rank-title" id="rank-display">Новичок</div>
       <div class="balance" id="balance">0</div>
       <div class="income" id="income">0 в секунду</div>
     </div>
@@ -129,7 +139,6 @@
         <div class="item-info"><h4>Расширение бака</h4><p>+50 к максимуму энергии</p></div>
         <button class="buy-btn" id="btn-max-energy" onclick="buyMaxEnergy()">Цена: 50000</button>
       </div>
-      <!-- НОВИНКА: Сундук удачи -->
       <div class="item" style="border-color: #ffd700;">
         <div class="item-info"><h4>🍀 Сундук удачи</h4><p>Шанс выиграть до 100 000!</p></div>
         <button class="buy-btn" style="background: #f1c40f; color: #000;" id="btn-lootbox" onclick="openLootbox()">Цена: 10000</button>
@@ -160,6 +169,10 @@
       <h3 id="profile-name">Игрок</h3>
       <p style="color: #8b9eb0; font-size: 14px;">Твой профиль в игре</p>
       
+      <button class="stars-btn" onclick="buyWithStars()">
+        ⭐ Купить 10 000 очков (50 Stars)
+      </button>
+
       <button class="friend-btn" onclick="shareGame()">
         🤝 Пригласить друга (+10 000 очков)
       </button>
@@ -233,6 +246,17 @@
       }
     }
 
+    function buyWithStars() {
+      if (tg && tg.openInvoice) {
+        alert("Это тестовая покупка. В реальности здесь откроется окно оплаты Telegram Stars. Начисляем 10000 очков!");
+        state.score += 10000;
+        updateUI();
+        if (tg) tg.HapticFeedback.notificationOccurred('success');
+      } else {
+        alert("Покупка звёзд доступна только внутри Telegram.");
+      }
+    }
+
     const BASE_MAX_ENERGY = 100;
     const ENERGY_STEP = 50;
     const REGEN_LEVELS = [3000, 2000, 1000, 500];
@@ -244,10 +268,18 @@
     const userPhoto = tg?.initDataUnsafe?.user?.photo_url || null;
 
     const leaderboardData = [
-      { name: "Алексей", score: 5000000 }, { name: "Мария", score: 3500000 },
-      { name: "Dmitry", score: 2000000 }, { name: "Иван", score: 1200000 },
-      { name: "Саша", score: 800000 }, { name: "Кот", score: 500000 },
-      { name: "Пельмень", score: 250000 }, { name: "Аня", score: 100000 }
+      { name: "Алексей", score: 500000000 }, { name: "Мария", score: 150000000 },
+      { name: "Dmitry", score: 50000000 }, { name: "Иван", score: 12000000 },
+      { name: "Саша", score: 8000000 }, { name: "Кот", score: 5000000 },
+      { name: "Пельмень", score: 2500000 }, { name: "Аня", score: 1000000 }
+    ];
+
+    const ranks = [
+      { name: "Новичок", score: 0 },
+      { name: "Тапер", score: 100000 },
+      { name: "Крипто-энтузиаст", score: 1000000 },
+      { name: "Магнат", score: 10000000 },
+      { name: "NFT-Кит", score: 100000000 }
     ];
 
     let state = {
@@ -257,7 +289,7 @@
       nfts: [], dailyDay: 0, lastBonusDate: "", referredBy: null, referralsCount: 0
     };
 
-    const saved = localStorage.getItem('tapEnergyUpgradeStateV9');
+    const saved = localStorage.getItem('tapEnergyUpgradeStateV10');
     if (saved) {
       state = JSON.parse(saved);
       const now = Date.now();
@@ -334,6 +366,14 @@
       document.getElementById('leaderboard-list').innerHTML = html;
     }
 
+    function updateRank() {
+      let currentRank = ranks[0];
+      for (let r of ranks) {
+        if (state.score >= r.score) currentRank = r;
+      }
+      document.getElementById('rank-display').textContent = currentRank.name;
+    }
+
     function checkDailyBonus() {
       const today = new Date().toLocaleDateString('ru-RU');
       if (state.lastBonusDate === today) {
@@ -368,7 +408,7 @@
 
     function saveGame() {
       state.lastUpdate = Date.now();
-      localStorage.setItem('tapEnergyUpgradeStateV9', JSON.stringify(state));
+      localStorage.setItem('tapEnergyUpgradeStateV10', JSON.stringify(state));
     }
 
     function updateUI() {
@@ -378,6 +418,8 @@
       
       document.getElementById('balance').textContent = state.score.toLocaleString('ru-RU');
       document.getElementById('income').textContent = `${farmIncome} в секунду`;
+      
+      updateRank();
       
       const energyPercent = (state.energy / currentMaxEnergy) * 100;
       document.getElementById('energy-fill').style.width = energyPercent + '%';
@@ -408,7 +450,6 @@
       btnMaxEnergy.textContent = `Цена: ${state.maxEnergyCost}`;
       btnMaxEnergy.disabled = state.score < state.maxEnergyCost;
 
-      // Кнопка сундука
       const btnLootbox = document.getElementById('btn-lootbox');
       btnLootbox.disabled = state.score < 10000;
 
@@ -568,4 +609,4 @@
     updateUI();
   </script>
 </body>
-</html>
+</html> 
