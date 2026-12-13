@@ -12,7 +12,6 @@
       min-height: 100vh; align-items: center; user-select: none; box-sizing: border-box;
     }
     
-    /* Верхняя панель с профилем */
     .top-bar {
       display: flex; align-items: center; justify-content: space-between;
       width: 100%; max-width: 400px; margin-bottom: 15px;
@@ -52,10 +51,10 @@
     #tap-button:active { transform: translateY(4px); box-shadow: 0 4px 0 #112133; }
     #tap-button.disabled { opacity: 0.5; pointer-events: none; }
     
-    .tabs { display: flex; gap: 10px; margin-bottom: 15px; width: 100%; max-width: 400px; }
+    .tabs { display: flex; gap: 5px; margin-bottom: 15px; width: 100%; max-width: 400px; }
     .tab-btn {
-      flex: 1; background: #232e3c; color: #8b9eb0; border: none; padding: 12px;
-      border-radius: 10px; font-weight: bold; cursor: pointer; transition: 0.2s;
+      flex: 1; background: #232e3c; color: #8b9eb0; border: none; padding: 12px 5px;
+      border-radius: 10px; font-weight: bold; cursor: pointer; transition: 0.2s; font-size: 13px;
     }
     .tab-btn.active { background: #4caf50; color: white; }
     
@@ -90,7 +89,6 @@
     }
     @keyframes popIn { 0% { transform: scale(0.5); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
 
-    /* Стили для профиля */
     .profile-card {
       background: #232e3c; padding: 20px; border-radius: 12px; text-align: center;
       border: 1px solid #2e3b4a;
@@ -106,11 +104,24 @@
       display: flex; justify-content: center; align-items: center; gap: 10px;
     }
     .friend-stats { margin-top: 15px; font-size: 14px; color: #8b9eb0; }
+
+    /* Стили для таблицы лидеров */
+    .leaderboard-item {
+      display: flex; align-items: center; justify-content: space-between;
+      background: #232e3c; padding: 12px 15px; border-radius: 10px; margin-bottom: 8px;
+      border: 1px solid #2e3b4a; font-size: 15px;
+    }
+    .leaderboard-item.you {
+      border-color: #ffd700; background: rgba(255, 215, 0, 0.1); font-weight: bold;
+    }
+    .leaderboard-rank { font-weight: bold; color: #8b9eb0; width: 25px; text-align: center; }
+    .leaderboard-name { flex: 1; margin-left: 10px; }
+    .leaderboard-score { color: #ffd700; font-weight: bold; }
+    .medal { font-size: 18px; margin-right: 5px; }
   </style>
 </head>
 <body>
 
-  <!-- Верхняя панель с профилем -->
   <div class="top-bar">
     <div class="profile-info" onclick="switchTab('profile')">
       <div class="avatar" id="avatar-container">👤</div>
@@ -139,6 +150,7 @@
   <div class="tabs">
     <button class="tab-btn active" onclick="switchTab('shop')">Магазин</button>
     <button class="tab-btn" onclick="switchTab('nft')">NFT</button>
+    <button class="tab-btn" onclick="switchTab('top')">ТОП</button>
   </div>
 
   <div class="content active" id="tab-shop">
@@ -171,7 +183,10 @@
     </div>
   </div>
 
-  <!-- Новая вкладка профиля -->
+  <div class="content" id="tab-top">
+    <div id="leaderboard-list" style="width: 100%;"></div>
+  </div>
+
   <div class="content" id="tab-profile">
     <div class="profile-card">
       <div class="big-avatar" id="big-avatar-container">👤</div>
@@ -202,6 +217,18 @@
     const userName = tg?.initDataUnsafe?.user?.first_name || "Игрок";
     const userPhoto = tg?.initDataUnsafe?.user?.photo_url || null;
 
+    // Фейковый мировой рейтинг (для мотивации)
+    const leaderboardData = [
+      { name: "Алексей", score: 500000 },
+      { name: "Мария", score: 350000 },
+      { name: "Dmitry", score: 200000 },
+      { name: "Иван", score: 120000 },
+      { name: "Саша", score: 80000 },
+      { name: "Кот", score: 50000 },
+      { name: "Пельмень", score: 25000 },
+      { name: "Аня", score: 10000 }
+    ];
+
     let state = {
       score: 0, energy: BASE_MAX_ENERGY, lastUpdate: Date.now(),
       tapPower: 1, farmLevel: 0, regenLevel: 0, maxEnergyLevel: 0,
@@ -209,7 +236,7 @@
       nfts: [], dailyDay: 0, lastBonusDate: "", referredBy: null, referralsCount: 0
     };
 
-    const saved = localStorage.getItem('tapEnergyUpgradeStateV5');
+    const saved = localStorage.getItem('tapEnergyUpgradeStateV6');
     if (saved) {
       state = JSON.parse(saved);
       const now = Date.now();
@@ -229,7 +256,6 @@
       if (farmIncomePassed > 0) state.score += farmIncomePassed;
     }
 
-    // Установка аватарки и имени
     if (userPhoto) {
       document.getElementById('avatar-container').innerHTML = `<img src="${userPhoto}" alt="avatar">`;
       document.getElementById('big-avatar-container').innerHTML = `<img src="${userPhoto}" alt="avatar">`;
@@ -240,7 +266,6 @@
     document.getElementById('username-display').textContent = userName;
     document.getElementById('profile-name').textContent = userName;
 
-    // Проверка реферала
     const urlParams = new URLSearchParams(window.location.search);
     const referrerId = urlParams.get('ref');
     if (referrerId && referrerId !== userId && !state.referredBy) {
@@ -263,6 +288,29 @@
       } else {
         alert("Приглашение доступно только в Telegram!");
       }
+    }
+
+    function updateLeaderboard() {
+      const list = [...leaderboardData, { name: userName, score: state.score, you: true }];
+      list.sort((a, b) => b.score - a.score);
+      
+      const html = list.map((player, index) => {
+        let medal = '';
+        if (index === 0) medal = '🥇 ';
+        if (index === 1) medal = '🥈 ';
+        if (index === 2) medal = '🥉 ';
+        
+        const youClass = player.you ? 'you' : '';
+        return `
+          <div class="leaderboard-item ${youClass}">
+            <div class="leaderboard-rank">${index + 1}</div>
+            <div class="leaderboard-name">${medal}${player.name}</div>
+            <div class="leaderboard-score">${player.score.toLocaleString('ru-RU')}</div>
+          </div>
+        `;
+      }).join('');
+      
+      document.getElementById('leaderboard-list').innerHTML = html;
     }
 
     function checkDailyBonus() {
@@ -299,7 +347,7 @@
 
     function saveGame() {
       state.lastUpdate = Date.now();
-      localStorage.setItem('tapEnergyUpgradeStateV5', JSON.stringify(state));
+      localStorage.setItem('tapEnergyUpgradeStateV6', JSON.stringify(state));
     }
 
     function updateUI() {
@@ -350,6 +398,7 @@
       });
 
       document.getElementById('ref-count').textContent = state.referralsCount;
+      updateLeaderboard();
       saveGame();
     }
 
@@ -421,8 +470,10 @@
       } else if (tab === 'nft') {
         document.querySelectorAll('.tab-btn')[1].classList.add('active');
         document.getElementById('tab-nft').classList.add('active');
+      } else if (tab === 'top') {
+        document.querySelectorAll('.tab-btn')[2].classList.add('active');
+        document.getElementById('tab-top').classList.add('active');
       } else if (tab === 'profile') {
-        // Убираем активные кнопки внизу, так как профиль вызывается сверху
         document.getElementById('tab-profile').classList.add('active');
       }
     }
