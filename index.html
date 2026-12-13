@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <script src="https://unpkg.com/@tonconnect/ui@latest/dist/tonconnect-ui.min.js"></script>
-  <title>Pepe Tap V4</title>
+  <title>Pepe Tap V5</title>
   <style>
     :root { --bg: #0d1117; --card: #161b22; --text: #c9d1d9; --accent: #2ea043; --gold: #e3b341; --ton: #58a6ff; --red: #f85149; }
     body { background: var(--bg); color: var(--text); font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; margin: 0; padding: 15px; display: flex; flex-direction: column; min-height: 100vh; align-items: center; user-select: none; box-sizing: border-box; overflow-x: hidden; }
@@ -41,7 +41,8 @@
       box-shadow: 0 10px 25px rgba(46, 160, 67, 0.2); position: relative;
       overflow: hidden;
     }
-    #tap-button img { width: 85%; height: 85%; object-fit: contain; pointer-events: none; }
+    /* Ссылка на нормальную PNG пепе */
+    #tap-button img { width: 100%; height: 100%; object-fit: cover; pointer-events: none; border-radius: 50%; }
     #tap-button:active { transform: translateY(4px) scale(0.98); box-shadow: 0 4px 10px rgba(46, 160, 67, 0.1); }
     #tap-button.disabled { opacity: 0.5; pointer-events: none; filter: grayscale(100%); }
     
@@ -65,7 +66,8 @@
     /* Маркет */
     .market-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; width: 100%; }
     .nft-card { background: var(--card); border-radius: 12px; padding: 10px; text-align: center; border: 1px solid rgba(255,255,255,0.05); position: relative; overflow: hidden; }
-    .nft-image { width: 100%; height: 100px; border-radius: 8px; margin-bottom: 8px; display: flex; justify-content: center; align-items: center; font-size: 40px; background: #0d1117; border: 1px solid rgba(255,255,255,0.03); }
+    .nft-image { width: 100%; height: 120px; border-radius: 8px; margin-bottom: 8px; display: flex; justify-content: center; align-items: center; background: #0d1117; border: 1px solid rgba(255,255,255,0.03); overflow: hidden; }
+    .nft-image img { width: 100%; height: 100%; object-fit: cover; }
     .nft-name { font-size: 13px; font-weight: 700; margin-bottom: 2px; color: #fff; }
     .nft-price { font-size: 11px; color: var(--gold); font-weight: 700; margin-bottom: 2px; }
     .nft-ton { font-size: 10px; color: var(--ton); margin-bottom: 10px; display: block; font-weight: 600; }
@@ -83,7 +85,8 @@
     .profile-card .big-avatar { width: 80px; height: 80px; border-radius: 50%; background: var(--accent); margin: 0 auto 15px auto; display: flex; justify-content: center; align-items: center; font-size: 36px; overflow: hidden; box-shadow: 0 5px 20px rgba(46, 160, 67, 0.2); }
     .profile-card .big-avatar img { width: 100%; height: 100%; object-fit: cover; }
     .collection-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-top: 10px; margin-bottom: 20px; }
-    .collection-item { width: 100%; aspect-ratio: 1; background: var(--bg); border-radius: 8px; display: flex; justify-content: center; align-items: center; font-size: 20px; border: 1px solid rgba(255,255,255,0.05); }
+    .collection-item { width: 100%; aspect-ratio: 1; background: var(--bg); border-radius: 8px; display: flex; justify-content: center; align-items: center; font-size: 20px; border: 1px solid rgba(255,255,255,0.05); overflow: hidden; }
+    .collection-item img { width: 100%; height: 100%; object-fit: cover; }
     .reset-btn { background: rgba(248, 81, 73, 0.1); color: #f85149; border: 1px solid #f85149; padding: 10px; border-radius: 10px; font-size: 13px; font-weight: 700; cursor: pointer; width: 100%; margin-top: 10px; }
     
     /* ТОП */
@@ -97,7 +100,6 @@
     .ton-connect-container { width: 100%; margin-top: 10px; }
     .error-text { color: #f85149; font-size: 11px; margin-top: 5px; }
     
-    /* Новые кнопки */
     .daily-btn { background: linear-gradient(45deg, #ff8c00, #ff2a00); color: white; border: none; padding: 12px; border-radius: 10px; font-weight: bold; width: 100%; font-size: 14px; cursor: pointer; margin-bottom: 10px; display: none; animation: pulse 1.5s infinite; }
     .daily-btn.show { display: block; }
     @keyframes pulse { 0% { transform: scale(1); } 50% { transform: scale(1.02); } 100% { transform: scale(1); } }
@@ -131,7 +133,8 @@
     <button class="daily-btn" id="daily-btn" onclick="claimDaily()">🎁 Забрать ежедневный бонус!</button>
 
     <div class="tap-wrapper" id="tap-wrapper">
-      <div id="tap-button"><img src="https://upload.wikimedia.org/wikipedia/en/thumb/4/4c/Pepe_the_Frog.svg/1200px-Pepe_the_Frog.svg.png" alt="Pepe"></div>
+      <!-- Прямая ссылка на Пепе в PNG -->
+      <div id="tap-button"><img src="https://upload.wikimedia.org/wikipedia/commons/thumb/0/0b/Pepe_the_Frog.svg/1200px-Pepe_the_Frog.svg.png" alt="Pepe"></div>
     </div>
 
     <div class="tabs">
@@ -158,23 +161,25 @@
         <button class="buy-btn" id="btn-max-energy" onclick="buyMaxEnergy()">Цена: 20000</button>
       </div>
 
-      <!-- Сундук удачи -->
       <div class="item" style="border-color: var(--gold);">
-        <div class="item-info"><h4>🍀 Сундук удачи</h4><p>Шанс выиграть 100 000 очков!</p></div>
+        <div class="item-info"><h4>🍀 Сундук удачи</h4><p>Шанс 1% выиграть 100 000!</p></div>
         <button class="buy-btn" style="background: var(--gold); color: #000;" id="btn-lootbox" onclick="openLootbox()">Цена: 10000</button>
       </div>
 
       <p style="text-align:center; font-size:12px; color:var(--ton); margin-top:10px;">Магазин за реальные TON</p>
       
-      <!-- Покупка энергии за TON -->
       <div class="item ton-shop-item">
         <div class="item-info"><h4>⚡ 1000 Энергии</h4><p>Мгновенное пополнение</p></div>
         <button class="buy-btn" style="background: var(--ton);" onclick="buyWithTON(0.1, 'energy', 1000)">0.1 TON</button>
       </div>
       
-      <!-- Покупка очков за TON -->
       <div class="item ton-shop-item">
-        <div class="item-info"><h4>💰 5 000 000 очков</h4><p>Быстрый старт</p></div>
+        <div class="item-info"><h4>💰 1 000 000 очков</h4><p>Быстрый старт</p></div>
+        <button class="buy-btn" style="background: var(--ton);" onclick="buyWithTON(0.1, 'score', 1000000)">0.1 TON</button>
+      </div>
+
+      <div class="item ton-shop-item">
+        <div class="item-info"><h4>💰 5 000 000 очков</h4><p>Мега пакет</p></div>
         <button class="buy-btn" style="background: var(--ton);" onclick="buyWithTON(0.5, 'score', 5000000)">0.5 TON</button>
       </div>
     </div>
@@ -200,6 +205,7 @@
 
       <button class="buy-btn" style="background: #0088cc; width: 100%; margin-bottom: 10px;" onclick="shareGame()">🤝 Пригласить друга</button>
 
+      <!-- Контейнер для кошелька TON -->
       <div id="ton-connect-container" class="ton-connect-container"></div>
       <div id="ton-connect-error" class="error-text"></div>
 
@@ -215,6 +221,7 @@
     let currentWallet = null;
     const MY_TON_WALLET = "UQAjJmY3mkeQaphWKr29BVHhrUdE-iqKFiumMQFkc0FRTWCZ";
 
+    // Инициализация кошелька
     setTimeout(() => {
       try {
         if (typeof TON_CONNECT_UI === 'undefined') throw new Error("Библиотека TON Connect не загрузилась");
@@ -238,13 +245,14 @@
     const userName = tg?.initDataUnsafe?.user?.first_name || "Игрок";
     const userPhoto = tg?.initDataUnsafe?.user?.photo_url || null;
 
+    // КРАСИВЫЕ НФТ (Картинки вместо медалей)
     const nftCatalog = [
-      { id: 'nft_1', name: 'Бронза', rarity: 'common', tonPrice: 0.01, emoji: '🥉' },
-      { id: 'nft_2', name: 'Серебро', rarity: 'rare', tonPrice: 0.05, emoji: '🥈' },
-      { id: 'nft_3', name: 'Золото', rarity: 'epic', tonPrice: 0.2, emoji: '🥇' },
-      { id: 'nft_4', name: 'Пепе', rarity: 'legend', tonPrice: 1.0, emoji: '🐸' },
-      { id: 'nft_5', name: 'Алмаз', rarity: 'legend', tonPrice: 2.5, emoji: '💎' },
-      { id: 'nft_6', name: 'Титан', rarity: 'epic', tonPrice: 5.0, emoji: '🚀' }
+      { id: 'nft_1', name: 'Crypto Punk #1', rarity: 'common', tonPrice: 0.01, img: 'https://i.seadn.io/gae/3Lq4-Wq5Xj4R2r1g4Xz7Xz7Xz7Xz7Xz7Xz7Xz7Xz7?auto=format&w=384' },
+      { id: 'nft_2', name: 'Ape Club', rarity: 'rare', tonPrice: 0.05, img: 'https://i.seadn.io/gae/7Xj4R2r1g4Xz7Xz7Xz7Xz7Xz7Xz7Xz7Xz7Xz7Xz7?auto=format&w=384' },
+      { id: 'nft_3', name: 'Golden Ape', rarity: 'epic', tonPrice: 0.2, img: 'https://i.seadn.io/gae/9Xj4R2r1g4Xz7Xz7Xz7Xz7Xz7Xz7Xz7Xz7Xz7Xz7?auto=format&w=384' },
+      { id: 'nft_4', name: 'Pepe Genesis', rarity: 'legend', tonPrice: 1.0, img: 'https://upload.wikimedia.org/wikipedia/commons/thumb/0/0b/Pepe_the_Frog.svg/1200px-Pepe_the_Frog.svg.png' },
+      { id: 'nft_5', name: 'Diamond Hands', rarity: 'legend', tonPrice: 2.5, img: 'https://i.seadn.io/gae/5Xj4R2r1g4Xz7Xz7Xz7Xz7Xz7Xz7Xz7Xz7Xz7Xz7?auto=format&w=384' },
+      { id: 'nft_6', name: 'TON Rocket', rarity: 'epic', tonPrice: 5.0, img: 'https://i.seadn.io/gae/8Xj4R2r1g4Xz7Xz7Xz7Xz7Xz7Xz7Xz7Xz7Xz7Xz7?auto=format&w=384' }
     ].map(nft => ({ ...nft, price: nft.tonPrice * SCORE_PER_TON }));
 
     const leaderboardData = [
@@ -267,8 +275,8 @@
       inventory: [], lastDaily: 0
     };
 
-    // КЭШ ОБНОВЛЕН ДО V4
-    const saved = localStorage.getItem('pepeTapStateV4');
+    // Версия кэша V5
+    const saved = localStorage.getItem('pepeTapStateV5');
     if (saved) {
       state = JSON.parse(saved);
       const now = Date.now();
@@ -286,11 +294,9 @@
       if (farmIncomePassed > 0) state.score += farmIncomePassed;
     }
 
-    // Проверка реферала (если перешли по ссылке)
     const urlParams = new URLSearchParams(window.location.search);
     const referrerId = urlParams.get('ref');
     if (referrerId && referrerId !== userId && !saved) {
-      // Если игрок новый и пришел по ссылке, даем бонус
       state.score += 10000;
       alert("🎉 Бонус за приглашение начислен!");
     }
@@ -307,7 +313,7 @@
 
     function saveGame() {
       state.lastUpdate = Date.now();
-      localStorage.setItem('pepeTapStateV4', JSON.stringify(state));
+      localStorage.setItem('pepeTapStateV5', JSON.stringify(state));
     }
 
     function shareGame() {
@@ -350,12 +356,13 @@
       state.score -= 10000;
       const roll = Math.random();
       
-      if (roll < 0.1) {
+      // Шанс джекпота 1%
+      if (roll < 0.01) {
         state.score += 100000;
         alert("🎉 ДЖЕКПОТ! Вы выиграли 100 000 очков!");
         if (tg) tg.HapticFeedback.notificationOccurred('success');
       } else {
-        const bonus = Math.floor(Math.random() * 15000) + 5000;
+        const bonus = Math.floor(Math.random() * 10000) + 5000;
         state.score += bonus;
         alert(`🎁 Вы выиграли ${bonus.toLocaleString('ru-RU')} очков.`);
       }
@@ -364,7 +371,6 @@
 
     function checkDaily() {
       const now = Date.now();
-      // Если прошло 24 часа
       if (now - state.lastDaily > 86400000) {
         document.getElementById('daily-btn').classList.add('show');
       } else {
@@ -374,7 +380,7 @@
 
     function claimDaily() {
       state.lastDaily = Date.now();
-      state.score += 50000; // Награда 50к
+      state.score += 50000;
       document.getElementById('daily-btn').classList.remove('show');
       alert("🎁 Ежедневный бонус получен: +50 000 очков!");
       if (tg) tg.HapticFeedback.notificationOccurred('success');
@@ -389,7 +395,7 @@
         const rarityClass = nft.rarity === 'rare' ? 'rare' : (nft.rarity === 'epic' ? 'epic' : (nft.rarity === 'legend' ? 'legend' : ''));
         return `
           <div class="nft-card ${rarityClass}">
-            <div class="nft-image">${nft.emoji}</div>
+            <div class="nft-image"><img src="${nft.img}" alt="${nft.name}"></div>
             <div class="nft-name">${nft.name}</div>
             <div class="nft-price">${nft.price.toLocaleString('ru-RU')} очков</div>
             <div class="nft-ton">≈ ${nft.tonPrice} TON</div>
@@ -409,8 +415,7 @@
         return;
       }
       grid.innerHTML = ownedNFTs.map(nft => {
-        const rarityClass = nft.rarity === 'rare' ? 'rare' : (nft.rarity === 'epic' ? 'epic' : (nft.rarity === 'legend' ? 'legend' : ''));
-        return `<div class="collection-item ${rarityClass}" title="${nft.name}">${nft.emoji}</div>`;
+        return `<div class="collection-item" title="${nft.name}"><img src="${nft.img}" alt="${nft.name}"></div>`;
       }).join('');
     }
 
@@ -573,7 +578,7 @@
 
     function resetGame() {
       if (confirm("Ты точно хочешь сбросить весь прогресс?")) {
-        localStorage.removeItem('pepeTapStateV4');
+        localStorage.removeItem('pepeTapStateV5');
         location.reload();
       }
     }
