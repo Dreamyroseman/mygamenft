@@ -5,9 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <script src="https://unpkg.com/@tonconnect/ui@latest/dist/tonconnect-ui.min.js"></script>
-  <title>Pepe Tap - Ultimate</title>
+  <title>Pepe Tap V4</title>
   <style>
-    :root { --bg: #0d1117; --card: #161b22; --text: #c9d1d9; --accent: #2ea043; --gold: #e3b341; --ton: #58a6ff; }
+    :root { --bg: #0d1117; --card: #161b22; --text: #c9d1d9; --accent: #2ea043; --gold: #e3b341; --ton: #58a6ff; --red: #f85149; }
     body { background: var(--bg); color: var(--text); font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; margin: 0; padding: 15px; display: flex; flex-direction: column; min-height: 100vh; align-items: center; user-select: none; box-sizing: border-box; overflow-x: hidden; }
     
     .main-screen { display: flex; flex-direction: column; align-items: center; width: 100%; max-width: 400px; }
@@ -23,7 +23,7 @@
     .rank-title { font-size: 12px; font-weight: 700; color: var(--gold); margin-bottom: 5px; text-transform: uppercase; letter-spacing: 1px; }
     .balance { font-size: 44px; font-weight: 800; color: #fff; margin: 0; transition: transform 0.1s; font-family: monospace; }
     .balance.bump { transform: scale(1.05); }
-    .ton-price { font-size: 11px; color: var(--ton); margin-bottom: 15px; font-weight: 600; background: rgba(88, 166, 255, 0.1); padding: 4px 10px; border-radius: 10px; display: inline-block; }
+    .ton-price { font-size: 11px; color: var(--ton); margin-bottom: 10px; font-weight: 600; background: rgba(88, 166, 255, 0.1); padding: 4px 10px; border-radius: 10px; display: inline-block; }
     .income { font-size: 13px; color: #8b949e; margin-bottom: 15px; font-weight: 600; }
     
     .energy-container { width: 100%; display: flex; align-items: center; gap: 10px; margin-bottom: 15px; }
@@ -31,6 +31,7 @@
     .energy-fill { height: 100%; background: linear-gradient(90deg, #f1c40f, #f39c12); width: 100%; transition: width 0.3s cubic-bezier(0.4, 0, 0.2, 1); border-radius: 10px; }
     #energy-text { font-weight: 800; color: #f1c40f; font-size: 13px; min-width: 60px; text-align: right; }
     
+    /* Кнопка Пепе */
     .tap-wrapper { position: relative; display: flex; justify-content: center; align-items: center; margin: 10px 0; }
     #tap-button { 
       width: 200px; height: 200px; border-radius: 50%; 
@@ -38,16 +39,17 @@
       border: 5px solid var(--accent); display: flex; justify-content: center; align-items: center; 
       cursor: pointer; transition: transform 0.05s, box-shadow 0.1s; 
       box-shadow: 0 10px 25px rgba(46, 160, 67, 0.2); position: relative;
-      font-size: 100px; /* Размер эмодзи Пепе */
+      overflow: hidden;
     }
+    #tap-button img { width: 85%; height: 85%; object-fit: contain; pointer-events: none; }
     #tap-button:active { transform: translateY(4px) scale(0.98); box-shadow: 0 4px 10px rgba(46, 160, 67, 0.1); }
     #tap-button.disabled { opacity: 0.5; pointer-events: none; filter: grayscale(100%); }
     
     .floating-text { position: absolute; font-size: 26px; font-weight: 800; color: var(--gold); pointer-events: none; animation: floatUp 0.8s forwards; text-shadow: 0 2px 4px #000; z-index: 10; }
     @keyframes floatUp { 0% { opacity: 1; transform: translateY(0) scale(1); } 100% { opacity: 0; transform: translateY(-100px) scale(1.5); } }
     
-    .tabs { display: flex; gap: 8px; margin-bottom: 15px; width: 100%; }
-    .tab-btn { flex: 1; background: var(--card); color: #8b949e; border: 1px solid rgba(255,255,255,0.05); padding: 12px 4px; border-radius: 10px; font-weight: 700; cursor: pointer; transition: 0.2s; font-size: 12px; }
+    .tabs { display: flex; gap: 6px; margin-bottom: 15px; width: 100%; }
+    .tab-btn { flex: 1; background: var(--card); color: #8b949e; border: 1px solid rgba(255,255,255,0.05); padding: 12px 2px; border-radius: 10px; font-weight: 700; cursor: pointer; transition: 0.2s; font-size: 11px; }
     .tab-btn.active { background: var(--accent); color: #fff; border-color: var(--accent); box-shadow: 0 4px 15px rgba(46, 160, 67, 0.3); }
     
     .content { width: 100%; display: none; flex-direction: column; gap: 10px; padding-bottom: 30px; }
@@ -60,6 +62,7 @@
     .buy-btn { background: var(--accent); color: #fff; border: none; padding: 10px 14px; border-radius: 8px; font-weight: 700; cursor: pointer; white-space: nowrap; transition: 0.2s; font-size: 13px; }
     .buy-btn:disabled { background: #21262d; color: #484f58; cursor: not-allowed; }
     
+    /* Маркет */
     .market-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; width: 100%; }
     .nft-card { background: var(--card); border-radius: 12px; padding: 10px; text-align: center; border: 1px solid rgba(255,255,255,0.05); position: relative; overflow: hidden; }
     .nft-image { width: 100%; height: 100px; border-radius: 8px; margin-bottom: 8px; display: flex; justify-content: center; align-items: center; font-size: 40px; background: #0d1117; border: 1px solid rgba(255,255,255,0.03); }
@@ -68,22 +71,22 @@
     .nft-ton { font-size: 10px; color: var(--ton); margin-bottom: 10px; display: block; font-weight: 600; }
     .nft-buy-btn { background: var(--accent); color: #fff; border: none; padding: 8px; border-radius: 8px; font-weight: 700; cursor: pointer; width: 100%; font-size: 12px; }
     .nft-buy-btn:disabled { background: #21262d; color: #484f58; cursor: not-allowed; }
-    
     .nft-card.rare { border-color: #1f6feb; box-shadow: 0 0 15px rgba(31, 111, 235, 0.2); }
     .nft-card.epic { border-color: #a371f7; box-shadow: 0 0 15px rgba(163, 113, 247, 0.2); }
     .nft-card.legend { border-color: var(--gold); box-shadow: 0 0 20px rgba(227, 179, 65, 0.3); }
     
-    .collection-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-top: 10px; }
-    .collection-item { width: 100%; aspect-ratio: 1; background: var(--card); border-radius: 8px; display: flex; justify-content: center; align-items: center; font-size: 20px; border: 1px solid rgba(255,255,255,0.05); }
-    
+    /* Профиль */
     .profile-screen { display: none; flex-direction: column; align-items: center; width: 100%; max-width: 400px; position: fixed; top: 0; left: 0; height: 100vh; background: var(--bg); z-index: 100; padding: 15px; box-sizing: border-box; overflow-y: auto; }
     .profile-screen.active { display: flex; animation: fadeIn 0.3s ease-in-out; }
     .back-btn { align-self: flex-start; background: var(--card); color: #fff; border: 1px solid rgba(255,255,255,0.05); padding: 10px 16px; border-radius: 10px; font-size: 13px; font-weight: 600; cursor: pointer; margin-bottom: 20px; }
     .profile-card { background: var(--card); padding: 20px; border-radius: 16px; text-align: center; border: 1px solid rgba(255,255,255,0.05); width: 100%; box-sizing: border-box; }
     .profile-card .big-avatar { width: 80px; height: 80px; border-radius: 50%; background: var(--accent); margin: 0 auto 15px auto; display: flex; justify-content: center; align-items: center; font-size: 36px; overflow: hidden; box-shadow: 0 5px 20px rgba(46, 160, 67, 0.2); }
     .profile-card .big-avatar img { width: 100%; height: 100%; object-fit: cover; }
-    .reset-btn { background: rgba(248, 81, 73, 0.1); color: #f85149; border: 1px solid #f85149; padding: 10px; border-radius: 10px; font-size: 13px; font-weight: 700; cursor: pointer; width: 100%; margin-top: 20px; }
+    .collection-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-top: 10px; margin-bottom: 20px; }
+    .collection-item { width: 100%; aspect-ratio: 1; background: var(--bg); border-radius: 8px; display: flex; justify-content: center; align-items: center; font-size: 20px; border: 1px solid rgba(255,255,255,0.05); }
+    .reset-btn { background: rgba(248, 81, 73, 0.1); color: #f85149; border: 1px solid #f85149; padding: 10px; border-radius: 10px; font-size: 13px; font-weight: 700; cursor: pointer; width: 100%; margin-top: 10px; }
     
+    /* ТОП */
     .leaderboard-item { display: flex; align-items: center; justify-content: space-between; background: var(--card); padding: 12px 15px; border-radius: 10px; margin-bottom: 8px; border: 1px solid rgba(255,255,255,0.05); font-size: 14px; }
     .leaderboard-item.you { border-color: var(--gold); background: rgba(227, 179, 65, 0.05); font-weight: 700; }
     .leaderboard-rank { font-weight: 800; color: #8b949e; width: 25px; text-align: center; }
@@ -91,10 +94,14 @@
     .leaderboard-score { color: var(--gold); font-weight: 800; font-family: monospace; }
     .medal { font-size: 18px; margin-right: 6px; }
     
-    .ton-connect-container { width: 100%; margin-top: 15px; }
-    .error-text { color: #f85149; font-size: 11px; margin-top: 10px; }
+    .ton-connect-container { width: 100%; margin-top: 10px; }
+    .error-text { color: #f85149; font-size: 11px; margin-top: 5px; }
     
-    /* Стили для магазина TON */
+    /* Новые кнопки */
+    .daily-btn { background: linear-gradient(45deg, #ff8c00, #ff2a00); color: white; border: none; padding: 12px; border-radius: 10px; font-weight: bold; width: 100%; font-size: 14px; cursor: pointer; margin-bottom: 10px; display: none; animation: pulse 1.5s infinite; }
+    .daily-btn.show { display: block; }
+    @keyframes pulse { 0% { transform: scale(1); } 50% { transform: scale(1.02); } 100% { transform: scale(1); } }
+    
     .ton-shop-item { border-color: var(--ton); background: rgba(88, 166, 255, 0.05); }
     .ton-shop-item h4 { color: var(--ton); }
   </style>
@@ -121,9 +128,10 @@
       <div id="energy-text">100/100</div>
     </div>
 
-    <!-- Кнопка с эмодзи Пепе -->
+    <button class="daily-btn" id="daily-btn" onclick="claimDaily()">🎁 Забрать ежедневный бонус!</button>
+
     <div class="tap-wrapper" id="tap-wrapper">
-      <div id="tap-button">🐸</div>
+      <div id="tap-button"><img src="https://upload.wikimedia.org/wikipedia/en/thumb/4/4c/Pepe_the_Frog.svg/1200px-Pepe_the_Frog.svg.png" alt="Pepe"></div>
     </div>
 
     <div class="tabs">
@@ -148,6 +156,12 @@
       <div class="item">
         <div class="item-info"><h4>Расширение бака</h4><p>+50 к максимуму энергии</p></div>
         <button class="buy-btn" id="btn-max-energy" onclick="buyMaxEnergy()">Цена: 20000</button>
+      </div>
+
+      <!-- Сундук удачи -->
+      <div class="item" style="border-color: var(--gold);">
+        <div class="item-info"><h4>🍀 Сундук удачи</h4><p>Шанс выиграть 100 000 очков!</p></div>
+        <button class="buy-btn" style="background: var(--gold); color: #000;" id="btn-lootbox" onclick="openLootbox()">Цена: 10000</button>
       </div>
 
       <p style="text-align:center; font-size:12px; color:var(--ton); margin-top:10px;">Магазин за реальные TON</p>
@@ -184,6 +198,8 @@
       <p style="color: #8b949e; font-size: 13px; margin-bottom: 5px;">Твоя коллекция NFT:</p>
       <div class="collection-grid" id="collection-grid"></div>
 
+      <button class="buy-btn" style="background: #0088cc; width: 100%; margin-bottom: 10px;" onclick="shareGame()">🤝 Пригласить друга</button>
+
       <div id="ton-connect-container" class="ton-connect-container"></div>
       <div id="ton-connect-error" class="error-text"></div>
 
@@ -197,11 +213,8 @@
 
     let tonConnectUI = null;
     let currentWallet = null;
-
-    // Твой кошелек для приема платежей
     const MY_TON_WALLET = "UQAjJmY3mkeQaphWKr29BVHhrUdE-iqKFiumMQFkc0FRTWCZ";
 
-    // Инициализация кошелька
     setTimeout(() => {
       try {
         if (typeof TON_CONNECT_UI === 'undefined') throw new Error("Библиотека TON Connect не загрузилась");
@@ -209,11 +222,7 @@
           manifestUrl: 'https://dreamyroseman.github.io/mygamenft/tonconnect-manifest.json',
           buttonRootId: 'ton-connect-container'
         });
-        
-        tonConnectUI.onStatusChange((wallet) => {
-          currentWallet = wallet;
-        });
-
+        tonConnectUI.onStatusChange((wallet) => { currentWallet = wallet; });
         document.getElementById('ton-connect-error').style.display = 'none';
       } catch (e) {
         document.getElementById('ton-connect-error').textContent = "Ошибка: " + e.message;
@@ -229,7 +238,6 @@
     const userName = tg?.initDataUnsafe?.user?.first_name || "Игрок";
     const userPhoto = tg?.initDataUnsafe?.user?.photo_url || null;
 
-    // Только внутриигровые NFT (без вывода)
     const nftCatalog = [
       { id: 'nft_1', name: 'Бронза', rarity: 'common', tonPrice: 0.01, emoji: '🥉' },
       { id: 'nft_2', name: 'Серебро', rarity: 'rare', tonPrice: 0.05, emoji: '🥈' },
@@ -247,10 +255,8 @@
     ];
 
     const ranks = [
-      { name: "Новичок", score: 0 },
-      { name: "Тапер", score: 100000 },
-      { name: "Крипто-энтузиаст", score: 1000000 },
-      { name: "Магнат", score: 10000000 },
+      { name: "Новичок", score: 0 }, { name: "Тапер", score: 100000 },
+      { name: "Крипто-энтузиаст", score: 1000000 }, { name: "Магнат", score: 10000000 },
       { name: "NFT-Кит", score: 100000000 }
     ];
 
@@ -258,11 +264,11 @@
       score: 0, energy: BASE_MAX_ENERGY, lastUpdate: Date.now(),
       tapPower: 10, farmLevel: 0, regenLevel: 0, maxEnergyLevel: 0,
       upgradeCost: 500, farmCost: 2000, regenCost: 10000, maxEnergyCost: 20000,
-      inventory: []
+      inventory: [], lastDaily: 0
     };
 
-    // Версия кэша V3
-    const saved = localStorage.getItem('pepeTapStateV3');
+    // КЭШ ОБНОВЛЕН ДО V4
+    const saved = localStorage.getItem('pepeTapStateV4');
     if (saved) {
       state = JSON.parse(saved);
       const now = Date.now();
@@ -280,6 +286,15 @@
       if (farmIncomePassed > 0) state.score += farmIncomePassed;
     }
 
+    // Проверка реферала (если перешли по ссылке)
+    const urlParams = new URLSearchParams(window.location.search);
+    const referrerId = urlParams.get('ref');
+    if (referrerId && referrerId !== userId && !saved) {
+      // Если игрок новый и пришел по ссылке, даем бонус
+      state.score += 10000;
+      alert("🎉 Бонус за приглашение начислен!");
+    }
+
     if (userPhoto) {
       document.getElementById('avatar-container').innerHTML = `<img src="${userPhoto}" alt="avatar">`;
       document.getElementById('big-avatar-container').innerHTML = `<img src="${userPhoto}" alt="avatar">`;
@@ -292,33 +307,32 @@
 
     function saveGame() {
       state.lastUpdate = Date.now();
-      localStorage.setItem('pepeTapStateV3', JSON.stringify(state));
+      localStorage.setItem('pepeTapStateV4', JSON.stringify(state));
     }
 
-    // ФУНКЦИЯ ПОКУПКИ ЗА РЕАЛЬНЫЕ TON
+    function shareGame() {
+      if (tg) {
+        const link = `https://t.me/my_nftgame_bot?startapp=ref_${userId}`;
+        const text = `Заходи в игру! Мой ID: ${userId}`;
+        tg.openTelegramLink(`https://t.me/share/url?url=${encodeURIComponent(link)}&text=${encodeURIComponent(text)}`);
+      }
+    }
+
     async function buyWithTON(amount, type, reward) {
       if (!tonConnectUI || !currentWallet) {
         alert("Сначала подключите кошелек в профиле (нажмите на аватарку вверху)!");
         return;
       }
-
       try {
         const transaction = {
-          validUntil: Math.floor(Date.now() / 1000) + 600, // 10 минут
-          messages: [
-            {
-              address: MY_TON_WALLET,
-              amount: (amount * 1000000000).toString(), // Перевод в нанотоны
-            }
-          ]
+          validUntil: Math.floor(Date.now() / 1000) + 600,
+          messages: [{ address: MY_TON_WALLET, amount: (amount * 1000000000).toString() }]
         };
-
         await tonConnectUI.sendTransaction(transaction);
         
-        // Если транзакция прошла успешно:
         if (type === 'energy') {
           const currentMax = BASE_MAX_ENERGY + (state.maxEnergyLevel * ENERGY_STEP);
-          state.energy = Math.min(currentMax, state.energy + reward); // Добавляем энергию (но не больше максимума)
+          state.energy = Math.min(currentMax, state.energy + reward);
         } else if (type === 'score') {
           state.score += reward;
         }
@@ -326,11 +340,45 @@
         if (tg) tg.HapticFeedback.notificationOccurred('success');
         alert("✅ Оплата прошла! Награда начислена.");
         updateUI();
-
       } catch (e) {
-        console.error(e);
         alert("❌ Ошибка оплаты. Возможно, вы отменили транзакцию.");
       }
+    }
+
+    function openLootbox() {
+      if (state.score < 10000) return;
+      state.score -= 10000;
+      const roll = Math.random();
+      
+      if (roll < 0.1) {
+        state.score += 100000;
+        alert("🎉 ДЖЕКПОТ! Вы выиграли 100 000 очков!");
+        if (tg) tg.HapticFeedback.notificationOccurred('success');
+      } else {
+        const bonus = Math.floor(Math.random() * 15000) + 5000;
+        state.score += bonus;
+        alert(`🎁 Вы выиграли ${bonus.toLocaleString('ru-RU')} очков.`);
+      }
+      updateUI();
+    }
+
+    function checkDaily() {
+      const now = Date.now();
+      // Если прошло 24 часа
+      if (now - state.lastDaily > 86400000) {
+        document.getElementById('daily-btn').classList.add('show');
+      } else {
+        document.getElementById('daily-btn').classList.remove('show');
+      }
+    }
+
+    function claimDaily() {
+      state.lastDaily = Date.now();
+      state.score += 50000; // Награда 50к
+      document.getElementById('daily-btn').classList.remove('show');
+      alert("🎁 Ежедневный бонус получен: +50 000 очков!");
+      if (tg) tg.HapticFeedback.notificationOccurred('success');
+      updateUI();
     }
 
     function renderMarket() {
@@ -339,16 +387,13 @@
         const isOwned = state.inventory.includes(nft.id);
         const canAfford = state.score >= nft.price;
         const rarityClass = nft.rarity === 'rare' ? 'rare' : (nft.rarity === 'epic' ? 'epic' : (nft.rarity === 'legend' ? 'legend' : ''));
-        
         return `
           <div class="nft-card ${rarityClass}">
             <div class="nft-image">${nft.emoji}</div>
             <div class="nft-name">${nft.name}</div>
             <div class="nft-price">${nft.price.toLocaleString('ru-RU')} очков</div>
             <div class="nft-ton">≈ ${nft.tonPrice} TON</div>
-            <button class="nft-buy-btn" 
-                    onclick="buyMarketNFT('${nft.id}')" 
-                    ${isOwned || !canAfford ? 'disabled' : ''}>
+            <button class="nft-buy-btn" onclick="buyMarketNFT('${nft.id}')" ${isOwned || !canAfford ? 'disabled' : ''}>
               ${isOwned ? 'Куплено' : 'Купить'}
             </button>
           </div>
@@ -359,19 +404,13 @@
     function renderCollection() {
       const grid = document.getElementById('collection-grid');
       const ownedNFTs = nftCatalog.filter(n => state.inventory.includes(n.id));
-      
       if (ownedNFTs.length === 0) {
         grid.innerHTML = '<div style="font-size:12px; color:#8b949e; grid-column: 1/-1;">Пока пусто</div>';
         return;
       }
-      
       grid.innerHTML = ownedNFTs.map(nft => {
         const rarityClass = nft.rarity === 'rare' ? 'rare' : (nft.rarity === 'epic' ? 'epic' : (nft.rarity === 'legend' ? 'legend' : ''));
-        return `
-          <div class="collection-item ${rarityClass}" title="${nft.name}">
-            ${nft.emoji}
-          </div>
-        `;
+        return `<div class="collection-item ${rarityClass}" title="${nft.name}">${nft.emoji}</div>`;
       }).join('');
     }
 
@@ -416,6 +455,7 @@
       updateRank();
       renderMarket();
       renderCollection();
+      checkDaily();
       
       const energyPercent = (state.energy / currentMaxEnergy) * 100;
       document.getElementById('energy-fill').style.width = energyPercent + '%';
@@ -445,6 +485,9 @@
       const btnMaxEnergy = document.getElementById('btn-max-energy');
       btnMaxEnergy.textContent = `Цена: ${state.maxEnergyCost}`;
       btnMaxEnergy.disabled = state.score < state.maxEnergyCost;
+
+      const btnLootbox = document.getElementById('btn-lootbox');
+      btnLootbox.disabled = state.score < 10000;
 
       updateLeaderboard();
       saveGame();
@@ -512,7 +555,6 @@
     function switchTab(tab) {
       document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
       document.querySelectorAll('.content').forEach(c => c.classList.remove('active'));
-      
       const tabs = ['shop', 'market', 'top'];
       const index = tabs.indexOf(tab);
       document.querySelectorAll('.tab-btn')[index].classList.add('active');
@@ -531,7 +573,7 @@
 
     function resetGame() {
       if (confirm("Ты точно хочешь сбросить весь прогресс?")) {
-        localStorage.removeItem('pepeTapStateV3');
+        localStorage.removeItem('pepeTapStateV4');
         location.reload();
       }
     }
