@@ -57,6 +57,7 @@
     .leaderboard-name { flex: 1; margin-left: 10px; }
     .leaderboard-score { color: #ffd700; font-weight: bold; }
     .medal { font-size: 18px; margin-right: 5px; }
+    .error-text { color: #e74c3c; font-size: 12px; margin-top: 10px; word-break: break-all; }
   </style>
 </head>
 <body>
@@ -136,8 +137,16 @@
         🤝 Пригласить друга (+10 000 очков)
       </button>
       
-      <!-- Сюда встанет кнопка кошелька -->
+      <!-- Контейнер для кошелька -->
       <div id="ton-connect-container" style="margin-top: 10px; width: 100%;"></div>
+      
+      <!-- Кнопка минта NFT -->
+      <button id="mint-btn" class="friend-btn" style="background: #4caf50; display: none;" onclick="mintNFT()">
+        💎 Заминтить NFT (0.1 TON)
+      </button>
+      
+      <div id="wallet-status" style="margin-top: 10px; font-size: 12px; color: #ffd700; word-break: break-all;"></div>
+      <div id="ton-connect-error" class="error-text"></div>
 
       <div class="friend-stats">
         Приглашено друзей: <b id="ref-count">0</b>
@@ -149,17 +158,75 @@
     const tg = window.Telegram?.WebApp;
     if (tg) { tg.ready(); tg.expand(); }
 
-    // Инициализация TON Connect
-    try {
-      const tonConnectUI = new TON_CONNECT_UI.TonConnectUI({
-        manifestUrl: 'https://dreamyroseman.github.io/mygamenft/tonconnect-manifest.json',
-        buttonRootId: 'ton-connect-container'
-      });
-    } catch (e) {
-      console.error("TON Connect не загрузился", e);
-      document.getElementById('ton-connect-container').innerHTML = 
-        '<p style="color:#e74c3c;font-size:12px;">Ошибка подключения кошелька</p>';
+    // --- НАСТРОЙКА TON CONNECT ---
+    let tonConnectUI = null;
+    let walletAddress = null;
+
+    setTimeout(() => {
+      try {
+        if (typeof TON_CONNECT_UI === 'undefined') {
+          throw new Error("Библиотека TON_CONNECT_UI не загрузилась (скрипт не подгрузился)");
+        }
+        tonConnectUI = new TON_CONNECT_UI.TonConnectUI({
+          manifestUrl: 'https://dreamyroseman.github.io/mygamenft/tonconnect-manifest.json',
+          buttonRootId: 'ton-connect-container'
+        });
+
+        tonConnectUI.onStatusChange((wallet) => {
+          if (wallet) {
+            walletAddress = wallet.account.address;
+            document.getElementById('wallet-status').textContent = "Кошелёк: " + walletAddress.slice(0, 6) + "..." + walletAddress.slice(-4);
+            document.getElementById('mint-btn').style.display = 'block';
+          } else {
+            walletAddress = null;
+            document.getElementById('wallet-status').textContent = "";
+            document.getElementById('mint-btn').style.display = 'none';
+          }
+        });
+
+        document.getElementById('ton-connect-error').style.display = 'none';
+      } catch (e) {
+        console.error(e);
+        document.getElementById('ton-connect-error').textContent = "Ошибка TON: " + e.message;
+      }
+    }, 500);
+    // --------------------------------
+
+    // --- ФУНКЦИЯ МИНТА ---
+    async function mintNFT() {
+      if (!tonConnectUI || !walletAddress) {
+        alert("Сначала подключите кошелёк!");
+        return;
+      }
+
+      try {
+        const transaction = {
+          validUntil: Math.floor(Date.now() / 1000) + 600, // 10 минут на подтверждение
+          messages: [
+            {
+              address: "UQAjJmY3mkeQaphWKr29BVHhrUdE-iqKFiumMQFkc0FRTWCZ", // Твой адрес
+              amount: "100000000", // 0.1 TON (в нанотонах)
+            }
+          ]
+        };
+
+        // Отправляем транзакцию
+        const result = await tonConnectUI.sendTransaction(transaction);
+        console.log("Транзакция успешна:", result);
+
+        alert("NFT успешно заминчен! Транзакция отправлена.");
+        
+        // Сохраняем статус (для теста)
+        state.nfts.push(999); // ID 999 = минт через кошелёк
+        saveGame();
+        
+        if (tg) tg.HapticFeedback.notificationOccurred('success');
+      } catch (e) {
+        console.error("Ошибка минта:", e);
+        alert("Ошибка при минте: " + e.message);
+      }
     }
+    // --------------------------------
 
     const BASE_MAX_ENERGY = 100;
     const ENERGY_STEP = 50;
