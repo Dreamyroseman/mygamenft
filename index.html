@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <script src="https://unpkg.com/@tonconnect/ui@latest/dist/tonconnect-ui.min.js"></script>
-  <title>Pepe Tap - Ultimate Update</title>
+  <title>Pepe Tap - Ultimate</title>
   <style>
     :root { --bg: #0d1117; --card: #161b22; --text: #c9d1d9; --accent: #2ea043; --gold: #e3b341; --ton: #58a6ff; }
     body { background: var(--bg); color: var(--text); font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; margin: 0; padding: 15px; display: flex; flex-direction: column; min-height: 100vh; align-items: center; user-select: none; box-sizing: border-box; overflow-x: hidden; }
@@ -34,11 +34,11 @@
     .tap-wrapper { position: relative; display: flex; justify-content: center; align-items: center; margin: 10px 0; }
     #tap-button { 
       width: 200px; height: 200px; border-radius: 50%; 
-      background: url('https://upload.wikimedia.org/wikipedia/en/thumb/4/4c/Pepe_the_Frog.svg/1200px-Pepe_the_Frog.svg.png') no-repeat center center;
-      background-size: 60%; background-color: var(--card);
+      background-color: var(--card);
       border: 5px solid var(--accent); display: flex; justify-content: center; align-items: center; 
       cursor: pointer; transition: transform 0.05s, box-shadow 0.1s; 
       box-shadow: 0 10px 25px rgba(46, 160, 67, 0.2); position: relative;
+      font-size: 100px; /* Размер эмодзи Пепе */
     }
     #tap-button:active { transform: translateY(4px) scale(0.98); box-shadow: 0 4px 10px rgba(46, 160, 67, 0.1); }
     #tap-button.disabled { opacity: 0.5; pointer-events: none; filter: grayscale(100%); }
@@ -94,16 +94,9 @@
     .ton-connect-container { width: 100%; margin-top: 15px; }
     .error-text { color: #f85149; font-size: 11px; margin-top: 10px; }
     
-    /* Новые стили для квестов и бустов */
-    .quest-item { background: var(--card); padding: 12px 15px; border-radius: 10px; display: flex; justify-content: space-between; align-items: center; border: 1px solid rgba(255,255,255,0.05); margin-bottom: 8px; }
-    .quest-info h4 { margin: 0 0 3px 0; font-size: 14px; color: #fff; }
-    .quest-info p { margin: 0; font-size: 11px; color: #8b949e; }
-    .quest-claim { background: var(--gold); color: #000; border: none; padding: 6px 12px; border-radius: 6px; font-weight: 700; cursor: pointer; font-size: 11px; }
-    .quest-claim:disabled { background: #21262d; color: #484f58; cursor: not-allowed; }
-    .quest-claim.done { background: var(--accent); color: #fff; }
-    .boost-btn { background: #f85149; color: #fff; border: none; padding: 10px 14px; border-radius: 8px; font-weight: 700; cursor: pointer; font-size: 13px; width: 100%; margin-top: 5px; }
-    .boost-btn:disabled { background: #21262d; color: #484f58; cursor: not-allowed; }
-    .boost-active { color: #2ea043; font-size: 12px; font-weight: 700; margin-top: 5px; display: none; }
+    /* Стили для магазина TON */
+    .ton-shop-item { border-color: var(--ton); background: rgba(88, 166, 255, 0.05); }
+    .ton-shop-item h4 { color: var(--ton); }
   </style>
 </head>
 <body>
@@ -128,14 +121,14 @@
       <div id="energy-text">100/100</div>
     </div>
 
+    <!-- Кнопка с эмодзи Пепе -->
     <div class="tap-wrapper" id="tap-wrapper">
-      <div id="tap-button"></div>
+      <div id="tap-button">🐸</div>
     </div>
 
     <div class="tabs">
       <button class="tab-btn active" onclick="switchTab('shop')">Магазин</button>
       <button class="tab-btn" onclick="switchTab('market')">NFT</button>
-      <button class="tab-btn" onclick="switchTab('quests')">Квесты</button>
       <button class="tab-btn" onclick="switchTab('top')">ТОП</button>
     </div>
 
@@ -156,20 +149,24 @@
         <div class="item-info"><h4>Расширение бака</h4><p>+50 к максимуму энергии</p></div>
         <button class="buy-btn" id="btn-max-energy" onclick="buyMaxEnergy()">Цена: 20000</button>
       </div>
-      <!-- Бустер -->
-      <div class="item" style="flex-direction: column; align-items: stretch; border-color: #f85149;">
-        <div class="item-info" style="margin-bottom: 10px;"><h4>🔥 x2 Доход на 1 час</h4><p>Удваивает все клики и ферму</p></div>
-        <button class="buy-btn" id="btn-boost" onclick="buyBoost()" style="background: #f85149; width: 100%;">Цена: 25000</button>
-        <div class="boost-active" id="boost-active">🔥 Бустер активен!</div>
+
+      <p style="text-align:center; font-size:12px; color:var(--ton); margin-top:10px;">Магазин за реальные TON</p>
+      
+      <!-- Покупка энергии за TON -->
+      <div class="item ton-shop-item">
+        <div class="item-info"><h4>⚡ 1000 Энергии</h4><p>Мгновенное пополнение</p></div>
+        <button class="buy-btn" style="background: var(--ton);" onclick="buyWithTON(0.1, 'energy', 1000)">0.1 TON</button>
+      </div>
+      
+      <!-- Покупка очков за TON -->
+      <div class="item ton-shop-item">
+        <div class="item-info"><h4>💰 5 000 000 очков</h4><p>Быстрый старт</p></div>
+        <button class="buy-btn" style="background: var(--ton);" onclick="buyWithTON(0.5, 'score', 5000000)">0.5 TON</button>
       </div>
     </div>
 
     <div class="content" id="tab-market">
       <div class="market-grid" id="market-grid"></div>
-    </div>
-
-    <div class="content" id="tab-quests">
-      <div id="quests-list"></div>
     </div>
 
     <div class="content" id="tab-top">
@@ -184,7 +181,7 @@
       <div class="big-avatar" id="big-avatar-container">👤</div>
       <h3 id="profile-name">Игрок</h3>
       
-      <p style="color: #8b949e; font-size: 13px; margin-bottom: 5px;">Твоя коллекция:</p>
+      <p style="color: #8b949e; font-size: 13px; margin-bottom: 5px;">Твоя коллекция NFT:</p>
       <div class="collection-grid" id="collection-grid"></div>
 
       <div id="ton-connect-container" class="ton-connect-container"></div>
@@ -199,7 +196,12 @@
     if (tg) { tg.ready(); tg.expand(); }
 
     let tonConnectUI = null;
+    let currentWallet = null;
 
+    // Твой кошелек для приема платежей
+    const MY_TON_WALLET = "UQAjJmY3mkeQaphWKr29BVHhrUdE-iqKFiumMQFkc0FRTWCZ";
+
+    // Инициализация кошелька
     setTimeout(() => {
       try {
         if (typeof TON_CONNECT_UI === 'undefined') throw new Error("Библиотека TON Connect не загрузилась");
@@ -207,6 +209,11 @@
           manifestUrl: 'https://dreamyroseman.github.io/mygamenft/tonconnect-manifest.json',
           buttonRootId: 'ton-connect-container'
         });
+        
+        tonConnectUI.onStatusChange((wallet) => {
+          currentWallet = wallet;
+        });
+
         document.getElementById('ton-connect-error').style.display = 'none';
       } catch (e) {
         document.getElementById('ton-connect-error').textContent = "Ошибка: " + e.message;
@@ -217,13 +224,12 @@
     const ENERGY_STEP = 50;
     const REGEN_LEVELS = [3000, 2000, 1000, 500];
     const SCORE_PER_TON = 10000000;
-    const BOOST_COST = 25000;
-    const BOOST_DURATION = 3600000; // 1 час
 
     const userId = tg?.initDataUnsafe?.user?.id?.toString() || "test_user_" + Math.floor(Math.random() * 1000);
     const userName = tg?.initDataUnsafe?.user?.first_name || "Игрок";
     const userPhoto = tg?.initDataUnsafe?.user?.photo_url || null;
 
+    // Только внутриигровые NFT (без вывода)
     const nftCatalog = [
       { id: 'nft_1', name: 'Бронза', rarity: 'common', tonPrice: 0.01, emoji: '🥉' },
       { id: 'nft_2', name: 'Серебро', rarity: 'rare', tonPrice: 0.05, emoji: '🥈' },
@@ -248,24 +254,15 @@
       { name: "NFT-Кит", score: 100000000 }
     ];
 
-    // Квесты
-    const quests = [
-      { id: 'q1', title: 'Сделай 100 тапов', target: 100, reward: 5000, type: 'taps' },
-      { id: 'q2', title: 'Купи 2 улучшения', target: 2, reward: 10000, type: 'upgrades' },
-      { id: 'q3', title: 'Сделай 1000 тапов', target: 1000, reward: 50000, type: 'taps' }
-    ];
-
     let state = {
       score: 0, energy: BASE_MAX_ENERGY, lastUpdate: Date.now(),
       tapPower: 10, farmLevel: 0, regenLevel: 0, maxEnergyLevel: 0,
       upgradeCost: 500, farmCost: 2000, regenCost: 10000, maxEnergyCost: 20000,
-      inventory: [],
-      totalTaps: 0, totalUpgrades: 0, completedQuests: [],
-      boostEndTime: 0
+      inventory: []
     };
 
-    // Версия кэша изменилась!
-    const saved = localStorage.getItem('pepeTapStateV2');
+    // Версия кэша V3
+    const saved = localStorage.getItem('pepeTapStateV3');
     if (saved) {
       state = JSON.parse(saved);
       const now = Date.now();
@@ -279,8 +276,6 @@
         state.lastUpdate = now;
       }
       let farmIncome = state.farmLevel * 50;
-      if (Date.now() < state.boostEndTime) farmIncome *= 2;
-      
       const farmIncomePassed = Math.floor(secondsPassed) * farmIncome;
       if (farmIncomePassed > 0) state.score += farmIncomePassed;
     }
@@ -297,7 +292,45 @@
 
     function saveGame() {
       state.lastUpdate = Date.now();
-      localStorage.setItem('pepeTapStateV2', JSON.stringify(state));
+      localStorage.setItem('pepeTapStateV3', JSON.stringify(state));
+    }
+
+    // ФУНКЦИЯ ПОКУПКИ ЗА РЕАЛЬНЫЕ TON
+    async function buyWithTON(amount, type, reward) {
+      if (!tonConnectUI || !currentWallet) {
+        alert("Сначала подключите кошелек в профиле (нажмите на аватарку вверху)!");
+        return;
+      }
+
+      try {
+        const transaction = {
+          validUntil: Math.floor(Date.now() / 1000) + 600, // 10 минут
+          messages: [
+            {
+              address: MY_TON_WALLET,
+              amount: (amount * 1000000000).toString(), // Перевод в нанотоны
+            }
+          ]
+        };
+
+        await tonConnectUI.sendTransaction(transaction);
+        
+        // Если транзакция прошла успешно:
+        if (type === 'energy') {
+          const currentMax = BASE_MAX_ENERGY + (state.maxEnergyLevel * ENERGY_STEP);
+          state.energy = Math.min(currentMax, state.energy + reward); // Добавляем энергию (но не больше максимума)
+        } else if (type === 'score') {
+          state.score += reward;
+        }
+
+        if (tg) tg.HapticFeedback.notificationOccurred('success');
+        alert("✅ Оплата прошла! Награда начислена.");
+        updateUI();
+
+      } catch (e) {
+        console.error(e);
+        alert("❌ Ошибка оплаты. Возможно, вы отменили транзакцию.");
+      }
     }
 
     function renderMarket() {
@@ -311,7 +344,7 @@
           <div class="nft-card ${rarityClass}">
             <div class="nft-image">${nft.emoji}</div>
             <div class="nft-name">${nft.name}</div>
-            <div class="nft-price">${nft.price.toLocaleString('ru-RU')}</div>
+            <div class="nft-price">${nft.price.toLocaleString('ru-RU')} очков</div>
             <div class="nft-ton">≈ ${nft.tonPrice} TON</div>
             <button class="nft-buy-btn" 
                     onclick="buyMarketNFT('${nft.id}')" 
@@ -328,7 +361,7 @@
       const ownedNFTs = nftCatalog.filter(n => state.inventory.includes(n.id));
       
       if (ownedNFTs.length === 0) {
-        grid.innerHTML = '<div style="font-size:12px; color:#8b949e; grid-column: 1/-1;">Пусто</div>';
+        grid.innerHTML = '<div style="font-size:12px; color:#8b949e; grid-column: 1/-1;">Пока пусто</div>';
         return;
       }
       
@@ -340,41 +373,6 @@
           </div>
         `;
       }).join('');
-    }
-
-    function renderQuests() {
-      const list = document.getElementById('quests-list');
-      list.innerHTML = quests.map(q => {
-        const isCompleted = state.completedQuests.includes(q.id);
-        let progress = 0;
-        if (q.type === 'taps') progress = state.totalTaps;
-        if (q.type === 'upgrades') progress = state.totalUpgrades;
-        
-        const canClaim = progress >= q.target && !isCompleted;
-
-        return `
-          <div class="quest-item">
-            <div class="quest-info">
-              <h4>${q.title}</h4>
-              <p>${Math.min(progress, q.target)} / ${q.target} | Награда: ${q.reward.toLocaleString('ru-RU')}</p>
-            </div>
-            <button class="quest-claim ${isCompleted ? 'done' : ''}" 
-                    onclick="claimQuest('${q.id}', ${q.reward})" 
-                    ${!canClaim ? 'disabled' : ''}>
-              ${isCompleted ? 'Готово' : 'Забрать'}
-            </button>
-          </div>
-        `;
-      }).join('');
-    }
-
-    function claimQuest(id, reward) {
-      if (!state.completedQuests.includes(id)) {
-        state.score += reward;
-        state.completedQuests.push(id);
-        if (tg) tg.HapticFeedback.notificationOccurred('success');
-        updateUI();
-      }
     }
 
     function buyMarketNFT(id) {
@@ -411,20 +409,14 @@
 
     function updateUI() {
       const currentMaxEnergy = BASE_MAX_ENERGY + (state.maxEnergyLevel * ENERGY_STEP);
-      const isBoosted = Date.now() < state.boostEndTime;
-      
       let farmIncome = state.farmLevel * 50;
-      if (isBoosted) farmIncome *= 2;
       
       document.getElementById('balance').textContent = state.score.toLocaleString('ru-RU');
       document.getElementById('income').textContent = `${farmIncome} / сек`;
       updateRank();
       renderMarket();
       renderCollection();
-      renderQuests();
       
-      document.getElementById('boost-active').style.display = isBoosted ? 'block' : 'none';
-
       const energyPercent = (state.energy / currentMaxEnergy) * 100;
       document.getElementById('energy-fill').style.width = energyPercent + '%';
       document.getElementById('energy-text').textContent = `${state.energy}/${currentMaxEnergy}`;
@@ -454,9 +446,6 @@
       btnMaxEnergy.textContent = `Цена: ${state.maxEnergyCost}`;
       btnMaxEnergy.disabled = state.score < state.maxEnergyCost;
 
-      const btnBoost = document.getElementById('btn-boost');
-      btnBoost.disabled = state.score < BOOST_COST || isBoosted;
-
       updateLeaderboard();
       saveGame();
     }
@@ -464,16 +453,11 @@
     document.getElementById('tap-button').addEventListener('click', () => {
       if (state.energy <= 0) return;
       state.energy--;
-      state.totalTaps++;
-      
-      let power = state.tapPower;
-      if (Date.now() < state.boostEndTime) power *= 2;
-      
-      state.score += power;
+      state.score += state.tapPower;
       
       const floatText = document.createElement('div');
       floatText.className = 'floating-text';
-      floatText.textContent = `+${power}`;
+      floatText.textContent = `+${state.tapPower}`;
       floatText.style.left = `calc(50% + ${(Math.random() - 0.5) * 100}px)`;
       floatText.style.top = `30%`;
       document.getElementById('tap-wrapper').appendChild(floatText);
@@ -491,7 +475,6 @@
       if (state.score >= state.upgradeCost) {
         state.score -= state.upgradeCost;
         state.tapPower += 10;
-        state.totalUpgrades++;
         state.upgradeCost = Math.floor(state.upgradeCost * 1.8);
         updateUI();
       }
@@ -501,7 +484,6 @@
       if (state.score >= state.farmCost) {
         state.score -= state.farmCost;
         state.farmLevel++;
-        state.totalUpgrades++;
         state.farmCost = Math.floor(state.farmCost * 1.7);
         updateUI();
       }
@@ -527,20 +509,11 @@
       }
     }
 
-    function buyBoost() {
-      if (state.score >= BOOST_COST && Date.now() > state.boostEndTime) {
-        state.score -= BOOST_COST;
-        state.boostEndTime = Date.now() + BOOST_DURATION;
-        if (tg) tg.HapticFeedback.notificationOccurred('success');
-        updateUI();
-      }
-    }
-
     function switchTab(tab) {
       document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
       document.querySelectorAll('.content').forEach(c => c.classList.remove('active'));
       
-      const tabs = ['shop', 'market', 'quests', 'top'];
+      const tabs = ['shop', 'market', 'top'];
       const index = tabs.indexOf(tab);
       document.querySelectorAll('.tab-btn')[index].classList.add('active');
       document.getElementById('tab-' + tab).classList.add('active');
@@ -558,7 +531,7 @@
 
     function resetGame() {
       if (confirm("Ты точно хочешь сбросить весь прогресс?")) {
-        localStorage.removeItem('pepeTapStateV2');
+        localStorage.removeItem('pepeTapStateV3');
         location.reload();
       }
     }
@@ -583,7 +556,6 @@
 
       if (state.farmLevel > 0) {
         let farmIncome = state.farmLevel * 50;
-        if (Date.now() < state.boostEndTime) farmIncome *= 2;
         state.score += farmIncome;
         changed = true;
       }
