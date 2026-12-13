@@ -4,130 +4,208 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
-  <title>NFT Tap Game</title>
+  <title>NFT Tap Titan</title>
   <style>
+    :root { --bg: #17212b; --card: #232e3c; --accent: #4caf50; --text: #fff; --gold: #ffd700; }
     body {
-      background: #17212b;
-      color: white;
-      font-family: sans-serif;
-      text-align: center;
-      margin: 0;
-      padding: 20px;
-      display: flex;
-      flex-direction: column;
-      height: 100vh;
-      justify-content: center;
-      align-items: center;
-      user-select: none;
-      -webkit-user-select: none;
+      background: var(--bg); color: var(--text); font-family: system-ui, sans-serif;
+      margin: 0; padding: 15px; display: flex; flex-direction: column;
+      min-height: 100vh; align-items: center; user-select: none; box-sizing: border-box;
     }
-    .score-container {
-      font-size: 48px;
-      font-weight: bold;
-      margin-bottom: 20px;
-    }
-    .score-label {
-      font-size: 16px;
-      color: #8899a6;
-      text-transform: uppercase;
-      letter-spacing: 2px;
-    }
+    .header { text-align: center; margin-bottom: 10px; }
+    .balance { font-size: 48px; font-weight: 900; margin: 5px 0; color: var(--gold); text-shadow: 0 0 10px rgba(255,215,0,0.3); }
+    .income { font-size: 14px; color: #8b9eb0; }
+    
     #tap-button {
-      width: 200px;
-      height: 200px;
-      border-radius: 50%;
-      background: linear-gradient(145deg, #2b5278, #1c3551);
-      border: 4px solid #3a6b9c;
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      font-size: 80px;
-      cursor: pointer;
-      transition: transform 0.1s;
-      box-shadow: 0 10px 20px rgba(0,0,0,0.3);
-      margin: 30px 0;
+      width: 180px; height: 180px; border-radius: 50%;
+      background: radial-gradient(circle at 30% 30%, #3a6b9c, #1c3551);
+      border: 4px solid #4c84b8; display: flex; justify-content: center; align-items: center;
+      font-size: 70px; cursor: pointer; transition: transform 0.05s; margin: 20px 0;
+      box-shadow: 0 8px 0 #112133, 0 15px 20px rgba(0,0,0,0.4);
     }
-    #tap-button:active {
-      transform: scale(0.92);
-      box-shadow: 0 5px 10px rgba(0,0,0,0.3);
+    #tap-button:active { transform: translateY(4px); box-shadow: 0 4px 0 #112133, 0 5px 10px rgba(0,0,0,0.4); }
+    
+    .tabs { display: flex; gap: 10px; margin-bottom: 15px; width: 100%; max-width: 400px; }
+    .tab-btn {
+      flex: 1; background: var(--card); color: #8b9eb0; border: none; padding: 12px;
+      border-radius: 10px; font-weight: bold; cursor: pointer; transition: 0.2s;
     }
-    .mint-btn {
-      background: #4caf50;
-      color: white;
-      border: none;
-      padding: 15px 30px;
-      font-size: 18px;
-      border-radius: 10px;
-      cursor: pointer;
-      display: none;
-      font-weight: bold;
+    .tab-btn.active { background: var(--accent); color: white; }
+    
+    .content { width: 100%; max-width: 400px; display: none; flex-direction: column; gap: 10px; padding-bottom: 30px; }
+    .content.active { display: flex; }
+    
+    .item {
+      background: var(--card); padding: 15px; border-radius: 12px;
+      display: flex; justify-content: space-between; align-items: center; border: 1px solid #2e3b4a;
     }
-    .nft-card {
-      display: none;
-      background: #2b5278;
-      border: 2px solid gold;
-      padding: 20px;
-      border-radius: 15px;
-      margin-top: 20px;
-      animation: popIn 0.5s ease-out;
+    .item-info h4 { margin: 0 0 5px 0; font-size: 16px; }
+    .item-info p { margin: 0; font-size: 12px; color: #8b9eb0; }
+    .buy-btn {
+      background: var(--accent); color: white; border: none; padding: 10px 15px;
+      border-radius: 8px; font-weight: bold; cursor: pointer; white-space: nowrap;
     }
-    @keyframes popIn {
-      0% { transform: scale(0.5); opacity: 0; }
-      100% { transform: scale(1); opacity: 1; }
-    }
+    .buy-btn:disabled { background: #2c3e50; color: #7f8c8d; cursor: not-allowed; }
+    
+    .nft-item { background: linear-gradient(135deg, #2b5278, #17212b); border: 2px solid var(--gold); }
+    .reset-btn { background: transparent; color: #e74c3c; border: 1px solid #e74c3c; padding: 10px; border-radius: 8px; margin-top: 20px; cursor: pointer; width: 100%; }
   </style>
 </head>
 <body>
 
-  <div class="score-label">Твои очки</div>
-  <div class="score-container" id="score">0</div>
+  <div class="header">
+    <div class="balance" id="balance">0</div>
+    <div class="income" id="income">0 в секунду</div>
+  </div>
 
   <div id="tap-button">👆</div>
 
-  <button class="mint-btn" id="mint-btn" onclick="mintNFT()">Обменять 10 очков на NFT</button>
+  <div class="tabs">
+    <button class="tab-btn active" onclick="switchTab('shop')">Магазин</button>
+    <button class="tab-btn" onclick="switchTab('nft')">NFT</button>
+  </div>
 
-  <div class="nft-card" id="nft-card">
-    <h2>🎉 Ты получил NFT!</h2>
-    <p>Твой первый токен в коллекции.</p>
+  <!-- Вкладка Магазин -->
+  <div class="content active" id="tab-shop">
+    <div class="item">
+      <div class="item-info"><h4>Улучшение клика</h4><p>+1 к силе тапа</p></div>
+      <button class="buy-btn" id="btn-upgrade" onclick="buyUpgrade()">Цена: 50</button>
+    </div>
+    <div class="item">
+      <div class="item-info"><h4>Ферма NFT</h4><p>+1 очко в секунду</p></div>
+      <button class="buy-btn" id="btn-farm" onclick="buyFarm()">Цена: 200</button>
+    </div>
+    <button class="reset-btn" onclick="resetGame()">Сбросить весь прогресс</button>
+  </div>
+
+  <!-- Вкладка NFT -->
+  <div class="content" id="tab-nft">
+    <div class="item nft-item" id="nft-1">
+      <div class="item-info"><h4>Золотая карточка</h4><p>Первый шаг в Web3</p></div>
+      <button class="buy-btn" id="btn-nft1" onclick="buyNFT(1, 500)">Цена: 500</button>
+    </div>
+    <div class="item nft-item" id="nft-2">
+      <div class="item-info"><h4>Платиновый токен</h4><p>Для настоящих тапателей</p></div>
+      <button class="buy-btn" id="btn-nft2" onclick="buyNFT(2, 5000)">Цена: 5000</button>
+    </div>
   </div>
 
   <script>
     const tg = window.Telegram?.WebApp;
-    if (tg) {
-      tg.ready();
-      tg.expand();
+    if (tg) { tg.ready(); tg.expand(); }
+
+    // Состояние игры (по умолчанию)
+    let state = {
+      score: 0,
+      tapPower: 1,
+      farmLevel: 0,
+      upgradeCost: 50,
+      farmCost: 200,
+      nfts: []
+    };
+
+    // Загрузка из памяти
+    const saved = localStorage.getItem('tapTitanState');
+    if (saved) state = JSON.parse(saved);
+
+    function saveGame() {
+      localStorage.setItem('tapTitanState', JSON.stringify(state));
     }
 
-    let score = 0;
-    let hasNFT = false;
-    const targetScore = 10;
-    
-    const scoreElement = document.getElementById('score');
-    const tapButton = document.getElementById('tap-button');
-    const mintButton = document.getElementById('mint-btn');
-    const nftCard = document.getElementById('nft-card');
-
-    tapButton.addEventListener('click', () => {
-      if (hasNFT) return;
+    function updateUI() {
+      document.getElementById('balance').textContent = state.score.toLocaleString('ru-RU');
+      document.getElementById('income').textContent = `${state.farmLevel} в секунду`;
       
-      score++;
-      scoreElement.textContent = score;
+      // Магазин
+      const btnUp = document.getElementById('btn-upgrade');
+      btnUp.textContent = `Цена: ${state.upgradeCost}`;
+      btnUp.disabled = state.score < state.upgradeCost;
 
-      if (score >= targetScore) {
-        mintButton.style.display = 'block';
-        tapButton.style.display = 'none';
-      }
+      const btnFarm = document.getElementById('btn-farm');
+      btnFarm.textContent = `Цена: ${state.farmCost}`;
+      btnFarm.disabled = state.score < state.farmCost;
+
+      // NFT
+      [1, 2].forEach(id => {
+        if (state.nfts.includes(id)) {
+          document.getElementById(`btn-nft${id}`).textContent = 'Куплено';
+          document.getElementById(`btn-nft${id}`).disabled = true;
+        } else {
+          const price = id === 1 ? 500 : 5000;
+          document.getElementById(`btn-nft${id}`).disabled = state.score < price;
+        }
+      });
+
+      saveGame();
+    }
+
+    // Тап
+    document.getElementById('tap-button').addEventListener('click', () => {
+      state.score += state.tapPower;
+      updateUI();
+      if (tg && tg.HapticFeedback) tg.HapticFeedback.impactOccurred('light');
     });
 
-    function mintNFT() {
-      hasNFT = true;
-      mintButton.style.display = 'none';
-      nftCard.style.display = 'block';
-      
-      if (tg && tg.HapticFeedback) {
-        tg.HapticFeedback.notificationOccurred('success');
+    // Покупка улучшений
+    function buyUpgrade() {
+      if (state.score >= state.upgradeCost) {
+        state.score -= state.upgradeCost;
+        state.tapPower++;
+        state.upgradeCost = Math.floor(state.upgradeCost * 1.5); // Дорожает
+        updateUI();
       }
     }
+
+    function buyFarm() {
+      if (state.score >= state.farmCost) {
+        state.score -= state.farmCost;
+        state.farmLevel++;
+        state.farmCost = Math.floor(state.farmCost * 1.8);
+        updateUI();
+      }
+    }
+
+    // Покупка NFT
+    function buyNFT(id, price) {
+      if (state.score >= price && !state.nfts.includes(id)) {
+        state.score -= price;
+        state.nfts.push(id);
+        if (tg) tg.HapticFeedback.notificationOccurred('success');
+        updateUI();
+      }
+    }
+
+    // Вкладки
+    function switchTab(tab) {
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      document.querySelectorAll('.content').forEach(c => c.classList.remove('active'));
+      
+      if (tab === 'shop') {
+        document.querySelectorAll('.tab-btn')[0].classList.add('active');
+        document.getElementById('tab-shop').classList.add('active');
+      } else {
+        document.querySelectorAll('.tab-btn')[1].classList.add('active');
+        document.getElementById('tab-nft').classList.add('active');
+      }
+    }
+
+    // Сброс
+    function resetGame() {
+      if(confirm('Точно сбросить всё?')) {
+        state = { score: 0, tapPower: 1, farmLevel: 0, upgradeCost: 50, farmCost: 200, nfts: [] };
+        updateUI();
+      }
+    }
+
+    // Пассивный доход (каждую секунду)
+    setInterval(() => {
+      if (state.farmLevel > 0) {
+        state.score += state.farmLevel;
+        updateUI();
+      }
+    }, 1000);
+
+    updateUI();
   </script>
 </body>
 </html>
