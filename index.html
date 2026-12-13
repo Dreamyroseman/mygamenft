@@ -11,6 +11,26 @@
       margin: 0; padding: 15px; display: flex; flex-direction: column;
       min-height: 100vh; align-items: center; user-select: none; box-sizing: border-box;
     }
+    
+    /* Верхняя панель с профилем */
+    .top-bar {
+      display: flex; align-items: center; justify-content: space-between;
+      width: 100%; max-width: 400px; margin-bottom: 15px;
+    }
+    .profile-info {
+      display: flex; align-items: center; gap: 10px; cursor: pointer;
+      background: #232e3c; padding: 5px 15px 5px 5px; border-radius: 20px;
+      transition: background 0.2s;
+    }
+    .profile-info:hover { background: #2e3b4a; }
+    .avatar {
+      width: 36px; height: 36px; border-radius: 50%; background: #4caf50;
+      display: flex; justify-content: center; align-items: center;
+      font-size: 18px; font-weight: bold; overflow: hidden;
+    }
+    .avatar img { width: 100%; height: 100%; object-fit: cover; }
+    .username { font-size: 14px; font-weight: bold; }
+
     .header { text-align: center; margin-top: 10px; }
     .balance { font-size: 48px; font-weight: 900; color: #ffd700; margin: 0; }
     .income { font-size: 14px; color: #8b9eb0; margin-bottom: 15px; }
@@ -56,7 +76,6 @@
     
     .nft-item { background: linear-gradient(135deg, #2b5278, #17212b); border: 2px solid #ffd700; }
 
-    /* Стили для ежедневного бонуса */
     .daily-bonus {
       display: none; background: linear-gradient(135deg, #e74c3c, #c0392b);
       padding: 15px; border-radius: 12px; width: 100%; max-width: 400px;
@@ -70,16 +89,40 @@
       border-radius: 8px; font-weight: bold; cursor: pointer; font-size: 14px;
     }
     @keyframes popIn { 0% { transform: scale(0.5); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
+
+    /* Стили для профиля */
+    .profile-card {
+      background: #232e3c; padding: 20px; border-radius: 12px; text-align: center;
+      border: 1px solid #2e3b4a;
+    }
+    .profile-card .big-avatar {
+      width: 80px; height: 80px; border-radius: 50%; background: #4caf50; margin: 0 auto 10px auto;
+      display: flex; justify-content: center; align-items: center; font-size: 40px; overflow: hidden;
+    }
+    .profile-card .big-avatar img { width: 100%; height: 100%; object-fit: cover; }
+    .friend-btn {
+      background: #0088cc; color: white; border: none; padding: 15px; border-radius: 12px;
+      font-size: 16px; font-weight: bold; cursor: pointer; width: 100%; margin-top: 15px;
+      display: flex; justify-content: center; align-items: center; gap: 10px;
+    }
+    .friend-stats { margin-top: 15px; font-size: 14px; color: #8b9eb0; }
   </style>
 </head>
 <body>
+
+  <!-- Верхняя панель с профилем -->
+  <div class="top-bar">
+    <div class="profile-info" onclick="switchTab('profile')">
+      <div class="avatar" id="avatar-container">👤</div>
+      <div class="username" id="username-display">Игрок</div>
+    </div>
+  </div>
 
   <div class="header">
     <div class="balance" id="balance">0</div>
     <div class="income" id="income">0 в секунду</div>
   </div>
 
-  <!-- Ежедневный бонус -->
   <div class="daily-bonus" id="daily-bonus">
     <h4>🎁 Ежедневный бонус!</h4>
     <p id="daily-text">День 1: +500 очков</p>
@@ -128,6 +171,23 @@
     </div>
   </div>
 
+  <!-- Новая вкладка профиля -->
+  <div class="content" id="tab-profile">
+    <div class="profile-card">
+      <div class="big-avatar" id="big-avatar-container">👤</div>
+      <h3 id="profile-name">Игрок</h3>
+      <p style="color: #8b9eb0; font-size: 14px;">Твой профиль в игре</p>
+      
+      <button class="friend-btn" onclick="shareGame()">
+        🤝 Пригласить друга (+10 000 очков)
+      </button>
+      
+      <div class="friend-stats">
+        Приглашено друзей: <b id="ref-count">0</b>
+      </div>
+    </div>
+  </div>
+
   <script>
     const tg = window.Telegram?.WebApp;
     if (tg) { tg.ready(); tg.expand(); }
@@ -135,35 +195,26 @@
     const BASE_MAX_ENERGY = 100;
     const ENERGY_STEP = 50;
     const REGEN_LEVELS = [3000, 2000, 1000, 500];
-    
-    // Награды за 7 дней
     const DAILY_REWARDS = [500, 1000, 2000, 3500, 5000, 7500, 10000];
+    const REFERRAL_BONUS = 10000;
+
+    const userId = tg?.initDataUnsafe?.user?.id?.toString() || "test_user_" + Math.floor(Math.random() * 1000);
+    const userName = tg?.initDataUnsafe?.user?.first_name || "Игрок";
+    const userPhoto = tg?.initDataUnsafe?.user?.photo_url || null;
 
     let state = {
-      score: 0,
-      energy: BASE_MAX_ENERGY,
-      lastUpdate: Date.now(),
-      tapPower: 1,
-      farmLevel: 0,
-      regenLevel: 0,
-      maxEnergyLevel: 0,
-      upgradeCost: 50,
-      farmCost: 200,
-      regenCost: 500,
-      maxEnergyCost: 1000,
-      nfts: [],
-      dailyDay: 0,       // Текущий день бонуса (0-6)
-      lastBonusDate: ""  // Дата последнего получения
+      score: 0, energy: BASE_MAX_ENERGY, lastUpdate: Date.now(),
+      tapPower: 1, farmLevel: 0, regenLevel: 0, maxEnergyLevel: 0,
+      upgradeCost: 50, farmCost: 200, regenCost: 500, maxEnergyCost: 1000,
+      nfts: [], dailyDay: 0, lastBonusDate: "", referredBy: null, referralsCount: 0
     };
 
-    const saved = localStorage.getItem('tapEnergyUpgradeStateV3');
+    const saved = localStorage.getItem('tapEnergyUpgradeStateV5');
     if (saved) {
       state = JSON.parse(saved);
-      
       const now = Date.now();
       const secondsPassed = Math.floor((now - state.lastUpdate) / 1000);
       const currentMaxEnergy = BASE_MAX_ENERGY + (state.maxEnergyLevel * ENERGY_STEP);
-      
       const regenSpeed = REGEN_LEVELS[state.regenLevel] || 3000;
       const energyToAdd = Math.floor((secondsPassed * 1000) / regenSpeed);
       
@@ -174,35 +225,60 @@
       
       let farmIncome = state.farmLevel;
       if (state.nfts.includes(1)) farmIncome = Math.floor(farmIncome * 1.1);
-      
       const farmIncomePassed = Math.floor(secondsPassed) * farmIncome;
       if (farmIncomePassed > 0) state.score += farmIncomePassed;
     }
 
-    // Проверка ежедневного бонуса
+    // Установка аватарки и имени
+    if (userPhoto) {
+      document.getElementById('avatar-container').innerHTML = `<img src="${userPhoto}" alt="avatar">`;
+      document.getElementById('big-avatar-container').innerHTML = `<img src="${userPhoto}" alt="avatar">`;
+    } else {
+      document.getElementById('avatar-container').textContent = userName.charAt(0).toUpperCase();
+      document.getElementById('big-avatar-container').textContent = userName.charAt(0).toUpperCase();
+    }
+    document.getElementById('username-display').textContent = userName;
+    document.getElementById('profile-name').textContent = userName;
+
+    // Проверка реферала
+    const urlParams = new URLSearchParams(window.location.search);
+    const referrerId = urlParams.get('ref');
+    if (referrerId && referrerId !== userId && !state.referredBy) {
+      state.referredBy = referrerId;
+      localStorage.setItem('referrer_id', referrerId);
+    }
+
+    const myReferral = localStorage.getItem('my_referral_count');
+    if (myReferral && !state.referralsCount) {
+      state.referralsCount = parseInt(myReferral);
+      state.score += state.referralsCount * REFERRAL_BONUS;
+    }
+    document.getElementById('ref-count').textContent = state.referralsCount;
+
+    function shareGame() {
+      if (tg) {
+        const link = `https://t.me/my_nftgame_bot?startapp=${userId}`;
+        const text = `Привет! Заходи в мою игру, тапай и получай NFT! Я уже заработал кучу очков.`;
+        tg.openTelegramLink(`https://t.me/share/url?url=${encodeURIComponent(link)}&text=${encodeURIComponent(text)}`);
+      } else {
+        alert("Приглашение доступно только в Telegram!");
+      }
+    }
+
     function checkDailyBonus() {
       const today = new Date().toLocaleDateString('ru-RU');
-      
       if (state.lastBonusDate === today) {
-        // Уже забирали сегодня
         document.getElementById('daily-bonus').classList.remove('show');
         return;
       }
-
-      // Проверяем, не пропустили ли день
       if (state.lastBonusDate) {
         const lastDate = new Date(state.lastBonusDate);
         const diffTime = Math.abs(new Date() - lastDate);
         const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
-        
-        if (diffDays > 1) {
-          state.dailyDay = 0; // Сброс, если пропустили день
-        }
+        if (diffDays > 1) state.dailyDay = 0;
       }
-
       const bonusEl = document.getElementById('daily-bonus');
       const textEl = document.getElementById('daily-text');
-      
       textEl.textContent = `День ${state.dailyDay + 1}: +${DAILY_REWARDS[state.dailyDay].toLocaleString('ru-RU')} очков`;
       bonusEl.classList.add('show');
     }
@@ -210,20 +286,12 @@
     function claimDailyBonus() {
       const today = new Date().toLocaleDateString('ru-RU');
       if (state.lastBonusDate === today) return;
-
       const reward = DAILY_REWARDS[state.dailyDay];
       state.score += reward;
       state.lastBonusDate = today;
-      
-      // Переход на следующий день
-      if (state.dailyDay < DAILY_REWARDS.length - 1) {
-        state.dailyDay++;
-      } else {
-        state.dailyDay = 0; // Начинаем заново после 7 дней
-      }
-
+      if (state.dailyDay < DAILY_REWARDS.length - 1) state.dailyDay++;
+      else state.dailyDay = 0;
       if (tg) tg.HapticFeedback.notificationOccurred('success');
-      
       document.getElementById('daily-bonus').classList.remove('show');
       saveGame();
       updateUI();
@@ -231,12 +299,11 @@
 
     function saveGame() {
       state.lastUpdate = Date.now();
-      localStorage.setItem('tapEnergyUpgradeStateV3', JSON.stringify(state));
+      localStorage.setItem('tapEnergyUpgradeStateV5', JSON.stringify(state));
     }
 
     function updateUI() {
       const currentMaxEnergy = BASE_MAX_ENERGY + (state.maxEnergyLevel * ENERGY_STEP);
-      
       let farmIncome = state.farmLevel;
       if (state.nfts.includes(1)) farmIncome = Math.floor(farmIncome * 1.1);
       
@@ -282,19 +349,17 @@
         }
       });
 
+      document.getElementById('ref-count').textContent = state.referralsCount;
       saveGame();
     }
 
     document.getElementById('tap-button').addEventListener('click', () => {
       if (state.energy <= 0) return;
-      
       state.energy--;
       let power = state.tapPower;
       if (state.nfts.includes(2)) power = Math.floor(power * 1.5);
-      
       state.score += power;
       if (tg && tg.HapticFeedback) tg.HapticFeedback.impactOccurred('light');
-      
       updateUI();
     });
 
@@ -330,10 +395,8 @@
         state.score -= state.maxEnergyCost;
         state.maxEnergyLevel++;
         state.maxEnergyCost = Math.floor(state.maxEnergyCost * 1.7);
-        
         const currentMaxEnergy = BASE_MAX_ENERGY + (state.maxEnergyLevel * ENERGY_STEP);
         state.energy = currentMaxEnergy;
-        
         if (tg) tg.HapticFeedback.notificationOccurred('success');
         updateUI();
       }
@@ -355,9 +418,12 @@
       if (tab === 'shop') {
         document.querySelectorAll('.tab-btn')[0].classList.add('active');
         document.getElementById('tab-shop').classList.add('active');
-      } else {
+      } else if (tab === 'nft') {
         document.querySelectorAll('.tab-btn')[1].classList.add('active');
         document.getElementById('tab-nft').classList.add('active');
+      } else if (tab === 'profile') {
+        // Убираем активные кнопки внизу, так как профиль вызывается сверху
+        document.getElementById('tab-profile').classList.add('active');
       }
     }
 
@@ -370,7 +436,6 @@
       if (state.energy < currentMaxEnergy) {
         const msPassed = now - state.lastUpdate;
         const energyToAdd = Math.floor(msPassed / regenSpeed);
-        
         if (energyToAdd > 0) {
           state.energy = Math.min(currentMaxEnergy, state.energy + energyToAdd);
           state.lastUpdate = now - (msPassed % regenSpeed);
@@ -390,9 +455,8 @@
       if (changed) updateUI();
     }, 1000);
 
-    // Запуск проверки бонуса
     checkDailyBonus();
     updateUI();
   </script>
 </body>
-</html> 
+</html>
