@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <script src="https://unpkg.com/@tonconnect/ui@latest/dist/tonconnect-ui.min.js"></script>
-  <title>Pepe Tap V8</title>
+  <title>Pepe Tap V9</title>
   <style>
     :root { 
       --bg: #111622; 
@@ -50,7 +50,6 @@
     .energy-fill { height: 100%; background: linear-gradient(90deg, #ffb800, #ff9500); width: 100%; transition: width 0.3s; border-radius: 10px; }
     #energy-text { font-weight: 800; color: var(--gold); font-size: 14px; min-width: 60px; text-align: right; }
     
-    /* Кнопка Пепе */
     .tap-wrapper { position: relative; display: flex; justify-content: center; align-items: center; margin: 25px 0; }
     #tap-button { 
       width: 220px; height: 220px; border-radius: 50%; 
@@ -61,7 +60,7 @@
       box-shadow: 0 15px 35px rgba(94, 92, 230, 0.3); position: relative;
       overflow: hidden;
     }
-    #tap-button img { width: 90%; height: 90%; object-fit: contain; pointer-events: none; }
+    #tap-button img { width: 100%; height: 100%; object-fit: contain; pointer-events: none; }
     #tap-button:active { transform: translateY(5px) scale(0.96); box-shadow: 0 5px 15px rgba(94, 92, 230, 0.2); }
     #tap-button.disabled { opacity: 0.5; pointer-events: none; filter: grayscale(100%); }
     
@@ -78,11 +77,10 @@
     .buy-btn { background: var(--accent); color: #fff; border: none; padding: 10px 16px; border-radius: 12px; font-weight: 700; cursor: pointer; transition: 0.2s; font-size: 13px; }
     .buy-btn:disabled { background: var(--card-hover); color: #4b5563; cursor: not-allowed; }
     
-    /* Маркет */
     .market-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
     .nft-card { background: var(--card); border-radius: 16px; padding: 12px; text-align: center; border: 1px solid rgba(255,255,255,0.05); position: relative; overflow: hidden; }
     .nft-image { width: 100%; aspect-ratio: 1; border-radius: 12px; margin-bottom: 12px; display: flex; justify-content: center; align-items: center; background: #111622; border: 1px solid rgba(255,255,255,0.03); overflow: hidden; }
-    .nft-image img { width: 85%; height: 85%; object-fit: contain; }
+    .nft-image img { width: 100%; height: 100%; object-fit: contain; }
     .nft-name { font-size: 14px; font-weight: 800; margin-bottom: 4px; color: #fff; }
     .nft-price { font-size: 12px; color: var(--gold); font-weight: 700; margin-bottom: 2px; }
     .nft-ton { font-size: 11px; color: var(--ton); margin-bottom: 12px; display: block; font-weight: 600; }
@@ -142,9 +140,9 @@
     </div>
 
     <div class="tap-wrapper" id="tap-wrapper">
-      <!-- Используем надежную ссылку на Пепе с сердечком -->
+      <!-- ЛОКАЛЬНЫЕ ССЫЛКИ (после того как загрузишь картинки) -->
       <div id="tap-button">
-        <img src="https://raw.githubusercontent.com/TelegramMessenger/TDesktop/master/Telegram/Resources/emoji/pepe.png" onerror="this.src='https://upload.wikimedia.org/wikipedia/commons/thumb/0/0b/Pepe_the_Frog.svg/1200px-Pepe_the_Frog.svg.png'">
+        <img src="pepe1.png" onerror="this.src='https://upload.wikimedia.org/wikipedia/commons/thumb/0/0b/Pepe_the_Frog.svg/1200px-Pepe_the_Frog.svg.png'">
       </div>
     </div>
 
@@ -190,7 +188,6 @@
     </div>
   </div>
 
-  <!-- ПРОФИЛЬ -->
   <div class="profile-screen" id="profile-screen">
     <div class="profile-header">
       <button class="back-btn" onclick="closeProfile()">← Назад</button>
@@ -251,19 +248,14 @@
     const userName = tg?.initDataUnsafe?.user?.first_name || "Игрок";
     const userPhoto = tg?.initDataUnsafe?.user?.photo_url || null;
 
-    // Прямые ссылки на тех самых Пепе
-    const imgPepeGreen = "https://i.pinimg.com/originals/7f/1e/67/7f1e67b7b4b4b4b4b4b4b4b4b4b4b4b4.png"; // Заменено на надежный хостинг ниже
-    const urlPepe1 = "https://cdn.discordapp.com/attachments/1134587281508921407/1183889747172339772/pepe_heart.png";
-    const urlPepe2 = "https://cdn.discordapp.com/attachments/1134587281508921407/1183889746794864720/pepe_purple.png";
-    const urlPepe3 = "https://cdn.discordapp.com/attachments/1134587281508921407/1183889747473387520/pepe_rainbow.png";
-
+    // Ссылки на локальные файлы (после загрузки в GitHub)
     const nftCatalog = [
-      { id: 'nft_1', name: 'Pepe Classic', rarity: 'common', tonPrice: 0.01, img: 'https://upload.wikimedia.org/wikipedia/commons/thumb/0/0b/Pepe_the_Frog.svg/1200px-Pepe_the_Frog.svg.png' },
-      { id: 'nft_2', name: 'Pepe Heart', rarity: 'rare', tonPrice: 0.05, img: urlPepe1 },
-      { id: 'nft_3', name: 'Pepe Purple', rarity: 'epic', tonPrice: 0.2, img: urlPepe2 },
-      { id: 'nft_4', name: 'Pepe Rainbow', rarity: 'legend', tonPrice: 1.0, img: urlPepe3 },
-      { id: 'nft_5', name: 'Diamond Hands', rarity: 'legend', tonPrice: 2.5, img: 'https://cdn-icons-png.flaticon.com/512/2886/2886154.png' },
-      { id: 'nft_6', name: 'TON Rocket', rarity: 'epic', tonPrice: 5.0, img: 'https://cdn-icons-png.flaticon.com/512/3212/3212608.png' }
+      { id: 'nft_1', name: 'Pepe Classic', rarity: 'common', tonPrice: 0.01, img: 'pepe1.png' },
+      { id: 'nft_2', name: 'Pepe Heart', rarity: 'rare', tonPrice: 0.05, img: 'pepe2.png' },
+      { id: 'nft_3', name: 'Pepe Purple', rarity: 'epic', tonPrice: 0.2, img: 'pepe3.png' },
+      { id: 'nft_4', name: 'Pepe Rainbow', rarity: 'legend', tonPrice: 1.0, img: 'pepe1.png' },
+      { id: 'nft_5', name: 'Diamond Hands', rarity: 'legend', tonPrice: 2.5, img: 'pepe2.png' },
+      { id: 'nft_6', name: 'TON Rocket', rarity: 'epic', tonPrice: 5.0, img: 'pepe3.png' }
     ].map(nft => ({ ...nft, price: nft.tonPrice * SCORE_PER_TON }));
 
     const leaderboardData = [
@@ -286,7 +278,7 @@
       inventory: [], lastDaily: 0
     };
 
-    const saved = localStorage.getItem('pepeTapStateV8');
+    const saved = localStorage.getItem('pepeTapStateV9');
     if (saved) {
       state = JSON.parse(saved);
       const now = Date.now();
@@ -323,7 +315,7 @@
 
     function saveGame() {
       state.lastUpdate = Date.now();
-      localStorage.setItem('pepeTapStateV8', JSON.stringify(state));
+      localStorage.setItem('pepeTapStateV9', JSON.stringify(state));
     }
 
     function shareGame() {
@@ -386,7 +378,7 @@
         const rarityClass = nft.rarity === 'rare' ? 'rare' : (nft.rarity === 'epic' ? 'epic' : (nft.rarity === 'legend' ? 'legend' : ''));
         return `
           <div class="nft-card ${rarityClass}">
-            <div class="nft-image"><img src="${nft.img}" alt="${nft.name}"></div>
+            <div class="nft-image"><img src="${nft.img}" alt="${nft.name}" onerror="this.style.display='none'"></div>
             <div class="nft-name">${nft.name}</div>
             <div class="nft-price">${nft.price.toLocaleString('ru-RU')} очков</div>
             <div class="nft-ton">≈ ${nft.tonPrice} TON</div>
@@ -567,7 +559,7 @@
 
     function resetGame() {
       if (confirm("Ты точно хочешь сбросить весь прогресс?")) {
-        localStorage.removeItem('pepeTapStateV8');
+        localStorage.removeItem('pepeTapStateV9');
         location.reload();
       }
     }
