@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <script src="https://unpkg.com/@tonconnect/ui@latest/dist/tonconnect-ui.min.js"></script>
-  <title>Pepe Tap V9</title>
+  <title>Pepe Tap V10</title>
   <style>
     :root { 
       --bg: #111622; 
@@ -50,6 +50,7 @@
     .energy-fill { height: 100%; background: linear-gradient(90deg, #ffb800, #ff9500); width: 100%; transition: width 0.3s; border-radius: 10px; }
     #energy-text { font-weight: 800; color: var(--gold); font-size: 14px; min-width: 60px; text-align: right; }
     
+    /* Кнопка Пепе */
     .tap-wrapper { position: relative; display: flex; justify-content: center; align-items: center; margin: 25px 0; }
     #tap-button { 
       width: 220px; height: 220px; border-radius: 50%; 
@@ -60,7 +61,7 @@
       box-shadow: 0 15px 35px rgba(94, 92, 230, 0.3); position: relative;
       overflow: hidden;
     }
-    #tap-button img { width: 100%; height: 100%; object-fit: contain; pointer-events: none; }
+    #tap-button img { width: 90%; height: 90%; object-fit: contain; pointer-events: none; }
     #tap-button:active { transform: translateY(5px) scale(0.96); box-shadow: 0 5px 15px rgba(94, 92, 230, 0.2); }
     #tap-button.disabled { opacity: 0.5; pointer-events: none; filter: grayscale(100%); }
     
@@ -77,10 +78,11 @@
     .buy-btn { background: var(--accent); color: #fff; border: none; padding: 10px 16px; border-radius: 12px; font-weight: 700; cursor: pointer; transition: 0.2s; font-size: 13px; }
     .buy-btn:disabled { background: var(--card-hover); color: #4b5563; cursor: not-allowed; }
     
+    /* Маркет NFT */
     .market-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
     .nft-card { background: var(--card); border-radius: 16px; padding: 12px; text-align: center; border: 1px solid rgba(255,255,255,0.05); position: relative; overflow: hidden; }
     .nft-image { width: 100%; aspect-ratio: 1; border-radius: 12px; margin-bottom: 12px; display: flex; justify-content: center; align-items: center; background: #111622; border: 1px solid rgba(255,255,255,0.03); overflow: hidden; }
-    .nft-image img { width: 100%; height: 100%; object-fit: contain; }
+    .nft-image img { width: 85%; height: 85%; object-fit: contain; }
     .nft-name { font-size: 14px; font-weight: 800; margin-bottom: 4px; color: #fff; }
     .nft-price { font-size: 12px; color: var(--gold); font-weight: 700; margin-bottom: 2px; }
     .nft-ton { font-size: 11px; color: var(--ton); margin-bottom: 12px; display: block; font-weight: 600; }
@@ -140,9 +142,9 @@
     </div>
 
     <div class="tap-wrapper" id="tap-wrapper">
-      <!-- ЛОКАЛЬНЫЕ ССЫЛКИ (после того как загрузишь картинки) -->
       <div id="tap-button">
-        <img src="pepe1.png" onerror="this.src='https://upload.wikimedia.org/wikipedia/commons/thumb/0/0b/Pepe_the_Frog.svg/1200px-Pepe_the_Frog.svg.png'">
+        <!-- Встроенный Base64 Пепе -->
+        <img src="https://i.imgur.com/8QO9R4z.png" onerror="this.src='https://upload.wikimedia.org/wikipedia/commons/thumb/0/0b/Pepe_the_Frog.svg/1200px-Pepe_the_Frog.svg.png'">
       </div>
     </div>
 
@@ -176,6 +178,14 @@
       <div class="item" style="border-color: rgba(0,152,234,0.3);">
         <div class="item-info"><h4>💰 1 000 000 очков</h4><p>Быстрый старт</p></div>
         <button class="buy-btn" style="background: var(--ton);" onclick="buyWithTON(0.1, 'score', 1000000)">0.1 TON</button>
+      </div>
+      <div class="item" style="border-color: rgba(0,152,234,0.3);">
+        <div class="item-info"><h4>💰 5 000 000 очков</h4><p>Для профи</p></div>
+        <button class="buy-btn" style="background: var(--ton);" onclick="buyWithTON(0.5, 'score', 5000000)">0.5 TON</button>
+      </div>
+      <div class="item" style="border-color: rgba(0,152,234,0.3);">
+        <div class="item-info"><h4>💰 10 000 000 очков</h4><p>Максимальный пакет</p></div>
+        <button class="buy-btn" style="background: var(--ton);" onclick="buyWithTON(1.0, 'score', 10000000)">1.0 TON</button>
       </div>
     </div>
 
@@ -248,14 +258,21 @@
     const userName = tg?.initDataUnsafe?.user?.first_name || "Игрок";
     const userPhoto = tg?.initDataUnsafe?.user?.photo_url || null;
 
-    // Ссылки на локальные файлы (после загрузки в GitHub)
+    // Ссылки на надежные картинки для карточек NFT (используем imgur и вики)
+    const pepeImg = "https://i.imgur.com/8QO9R4z.png"; // Пепе
     const nftCatalog = [
-      { id: 'nft_1', name: 'Pepe Classic', rarity: 'common', tonPrice: 0.01, img: 'pepe1.png' },
-      { id: 'nft_2', name: 'Pepe Heart', rarity: 'rare', tonPrice: 0.05, img: 'pepe2.png' },
-      { id: 'nft_3', name: 'Pepe Purple', rarity: 'epic', tonPrice: 0.2, img: 'pepe3.png' },
-      { id: 'nft_4', name: 'Pepe Rainbow', rarity: 'legend', tonPrice: 1.0, img: 'pepe1.png' },
-      { id: 'nft_5', name: 'Diamond Hands', rarity: 'legend', tonPrice: 2.5, img: 'pepe2.png' },
-      { id: 'nft_6', name: 'TON Rocket', rarity: 'epic', tonPrice: 5.0, img: 'pepe3.png' }
+      { id: 'nft_1', name: 'Pepe Classic', rarity: 'common', tonPrice: 0.01, img: pepeImg },
+      { id: 'nft_2', name: 'Pepe Heart', rarity: 'rare', tonPrice: 0.05, img: pepeImg },
+      { id: 'nft_3', name: 'Pepe Purple', rarity: 'epic', tonPrice: 0.2, img: pepeImg },
+      { id: 'nft_4', name: 'Pepe Rainbow', rarity: 'legend', tonPrice: 1.0, img: pepeImg },
+      { id: 'nft_5', name: 'Diamond Hands', rarity: 'legend', tonPrice: 2.5, img: 'https://cdn-icons-png.flaticon.com/512/2886/2886154.png' },
+      { id: 'nft_6', name: 'TON Rocket', rarity: 'epic', tonPrice: 5.0, img: 'https://cdn-icons-png.flaticon.com/512/3212/3212608.png' },
+      { id: 'nft_7', name: 'Meme Lord', rarity: 'rare', tonPrice: 0.1, img: 'https://cdn-icons-png.flaticon.com/512/4233/4233835.png' },
+      { id: 'nft_8', name: 'Crypto Cat', rarity: 'epic', tonPrice: 0.3, img: 'https://cdn-icons-png.flaticon.com/512/616/616430.png' },
+      { id: 'nft_9', name: 'Golden Ape', rarity: 'legend', tonPrice: 1.5, img: 'https://cdn-icons-png.flaticon.com/512/1998/1998610.png' },
+      { id: 'nft_10', name: 'Pixel Art', rarity: 'common', tonPrice: 0.02, img: 'https://cdn-icons-png.flaticon.com/512/3568/3568805.png' },
+      { id: 'nft_11', name: 'Cyber Punk', rarity: 'rare', tonPrice: 0.08, img: 'https://cdn-icons-png.flaticon.com/512/2886/2886154.png' },
+      { id: 'nft_12', name: 'Infinity Stone', rarity: 'legend', tonPrice: 10.0, img: 'https://cdn-icons-png.flaticon.com/512/3233/3233182.png' }
     ].map(nft => ({ ...nft, price: nft.tonPrice * SCORE_PER_TON }));
 
     const leaderboardData = [
@@ -278,7 +295,7 @@
       inventory: [], lastDaily: 0
     };
 
-    const saved = localStorage.getItem('pepeTapStateV9');
+    const saved = localStorage.getItem('pepeTapStateV10');
     if (saved) {
       state = JSON.parse(saved);
       const now = Date.now();
@@ -315,7 +332,7 @@
 
     function saveGame() {
       state.lastUpdate = Date.now();
-      localStorage.setItem('pepeTapStateV9', JSON.stringify(state));
+      localStorage.setItem('pepeTapStateV10', JSON.stringify(state));
     }
 
     function shareGame() {
@@ -378,7 +395,7 @@
         const rarityClass = nft.rarity === 'rare' ? 'rare' : (nft.rarity === 'epic' ? 'epic' : (nft.rarity === 'legend' ? 'legend' : ''));
         return `
           <div class="nft-card ${rarityClass}">
-            <div class="nft-image"><img src="${nft.img}" alt="${nft.name}" onerror="this.style.display='none'"></div>
+            <div class="nft-image"><img src="${nft.img}" alt="${nft.name}" onerror="this.src='https://i.imgur.com/8QO9R4z.png'"></div>
             <div class="nft-name">${nft.name}</div>
             <div class="nft-price">${nft.price.toLocaleString('ru-RU')} очков</div>
             <div class="nft-ton">≈ ${nft.tonPrice} TON</div>
@@ -559,7 +576,7 @@
 
     function resetGame() {
       if (confirm("Ты точно хочешь сбросить весь прогресс?")) {
-        localStorage.removeItem('pepeTapStateV9');
+        localStorage.removeItem('pepeTapStateV10');
         location.reload();
       }
     }
