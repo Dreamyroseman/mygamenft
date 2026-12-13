@@ -12,12 +12,9 @@
       margin: 0; padding: 15px; display: flex; flex-direction: column;
       min-height: 100vh; align-items: center; user-select: none; box-sizing: border-box;
     }
-    
-    /* Скрываем главный экран, когда открыт профиль */
     .main-screen { display: flex; flex-direction: column; align-items: center; width: 100%; }
     .main-screen.hidden { display: none; }
 
-    /* Экран профиля */
     .profile-screen {
       display: none; flex-direction: column; align-items: center;
       width: 100%; max-width: 400px; position: fixed; top: 0; left: 0;
@@ -83,7 +80,6 @@
 </head>
 <body>
 
-  <!-- Главный экран -->
   <div class="main-screen" id="main-screen">
     <div class="top-bar">
       <div class="profile-info" onclick="openProfile()">
@@ -133,6 +129,11 @@
         <div class="item-info"><h4>Расширение бака</h4><p>+50 к максимуму энергии</p></div>
         <button class="buy-btn" id="btn-max-energy" onclick="buyMaxEnergy()">Цена: 50000</button>
       </div>
+      <!-- НОВИНКА: Сундук удачи -->
+      <div class="item" style="border-color: #ffd700;">
+        <div class="item-info"><h4>🍀 Сундук удачи</h4><p>Шанс выиграть до 100 000!</p></div>
+        <button class="buy-btn" style="background: #f1c40f; color: #000;" id="btn-lootbox" onclick="openLootbox()">Цена: 10000</button>
+      </div>
     </div>
 
     <div class="content" id="tab-nft">
@@ -151,7 +152,6 @@
     </div>
   </div>
 
-  <!-- Экран профиля (на весь экран) -->
   <div class="profile-screen" id="profile-screen">
     <button class="back-btn" onclick="closeProfile()">← Назад в игру</button>
 
@@ -183,14 +183,13 @@
     const tg = window.Telegram?.WebApp;
     if (tg) { tg.ready(); tg.expand(); }
 
-    // --- НАСТРОЙКА TON CONNECT ---
     let tonConnectUI = null;
     let walletAddress = null;
 
     setTimeout(() => {
       try {
         if (typeof TON_CONNECT_UI === 'undefined') {
-          throw new Error("Библиотека TON_CONNECT_UI не загрузилась (скрипт не подгрузился)");
+          throw new Error("Библиотека TON_CONNECT_UI не загрузилась");
         }
         tonConnectUI = new TON_CONNECT_UI.TonConnectUI({
           manifestUrl: 'https://dreamyroseman.github.io/mygamenft/tonconnect-manifest.json',
@@ -208,47 +207,31 @@
             document.getElementById('mint-btn').style.display = 'none';
           }
         });
-
         document.getElementById('ton-connect-error').style.display = 'none';
       } catch (e) {
-        console.error(e);
         document.getElementById('ton-connect-error').textContent = "Ошибка TON: " + e.message;
       }
     }, 500);
-    // --------------------------------
 
-    // --- ФУНКЦИЯ МИНТА ---
     async function mintNFT() {
       if (!tonConnectUI || !walletAddress) {
         alert("Сначала подключите кошелёк!");
         return;
       }
-
       try {
         const transaction = {
           validUntil: Math.floor(Date.now() / 1000) + 600,
-          messages: [
-            {
-              address: "UQAjJmY3mkeQaphWKr29BVHhrUdE-iqKFiumMQFkc0FRTWCZ",
-              amount: "100000000", // 0.1 TON
-            }
-          ]
+          messages: [{ address: "UQAjJmY3mkeQaphWKr29BVHhrUdE-iqKFiumMQFkc0FRTWCZ", amount: "100000000" }]
         };
-
         const result = await tonConnectUI.sendTransaction(transaction);
-        console.log("Транзакция успешна:", result);
-
-        alert("NFT успешно заминчен! Транзакция отправлена.");
+        alert("NFT успешно заминчен!");
         state.nfts.push(999);
         saveGame();
-        
         if (tg) tg.HapticFeedback.notificationOccurred('success');
       } catch (e) {
-        console.error("Ошибка минта:", e);
         alert("Ошибка при минте: " + e.message);
       }
     }
-    // --------------------------------
 
     const BASE_MAX_ENERGY = 100;
     const ENERGY_STEP = 50;
@@ -274,7 +257,7 @@
       nfts: [], dailyDay: 0, lastBonusDate: "", referredBy: null, referralsCount: 0
     };
 
-    const saved = localStorage.getItem('tapEnergyUpgradeStateV8');
+    const saved = localStorage.getItem('tapEnergyUpgradeStateV9');
     if (saved) {
       state = JSON.parse(saved);
       const now = Date.now();
@@ -385,7 +368,7 @@
 
     function saveGame() {
       state.lastUpdate = Date.now();
-      localStorage.setItem('tapEnergyUpgradeStateV8', JSON.stringify(state));
+      localStorage.setItem('tapEnergyUpgradeStateV9', JSON.stringify(state));
     }
 
     function updateUI() {
@@ -424,6 +407,10 @@
       const btnMaxEnergy = document.getElementById('btn-max-energy');
       btnMaxEnergy.textContent = `Цена: ${state.maxEnergyCost}`;
       btnMaxEnergy.disabled = state.score < state.maxEnergyCost;
+
+      // Кнопка сундука
+      const btnLootbox = document.getElementById('btn-lootbox');
+      btnLootbox.disabled = state.score < 10000;
 
       [1, 2].forEach(id => {
         if (state.nfts.includes(id)) {
@@ -487,6 +474,31 @@
         if (tg) tg.HapticFeedback.notificationOccurred('success');
         updateUI();
       }
+    }
+
+    function openLootbox() {
+      if (state.score < 10000) return;
+      state.score -= 10000;
+      
+      const roll = Math.random();
+      let message = "";
+      
+      if (roll < 0.05) {
+        state.score += 100000;
+        message = "🎉 ДЖЕКПОТ! Вы выиграли 100 000 очков!";
+        if (tg) tg.HapticFeedback.notificationOccurred('success');
+      } else if (roll < 0.20) {
+        state.tapPower += 2;
+        message = "⚡ Выпал бафф! Сила клика увеличена на +2 навсегда!";
+        if (tg) tg.HapticFeedback.notificationOccurred('success');
+      } else {
+        const bonus = Math.floor(Math.random() * 10000) + 5000;
+        state.score += bonus;
+        message = `😐 Вы выиграли ${bonus.toLocaleString('ru-RU')} очков.`;
+      }
+      
+      alert(message);
+      updateUI();
     }
 
     function buyNFT(id, price) {
