@@ -55,6 +55,21 @@
     .buy-btn:disabled { background: #2c3e50; color: #7f8c8d; cursor: not-allowed; }
     
     .nft-item { background: linear-gradient(135deg, #2b5278, #17212b); border: 2px solid #ffd700; }
+
+    /* Стили для ежедневного бонуса */
+    .daily-bonus {
+      display: none; background: linear-gradient(135deg, #e74c3c, #c0392b);
+      padding: 15px; border-radius: 12px; width: 100%; max-width: 400px;
+      text-align: center; margin-bottom: 15px; box-shadow: 0 4px 15px rgba(231, 76, 60, 0.4);
+    }
+    .daily-bonus.show { display: block; animation: popIn 0.5s ease-out; }
+    .daily-bonus h4 { margin: 0 0 5px 0; font-size: 16px; }
+    .daily-bonus p { margin: 0 0 10px 0; font-size: 12px; }
+    .daily-bonus button {
+      background: white; color: #c0392b; border: none; padding: 8px 20px;
+      border-radius: 8px; font-weight: bold; cursor: pointer; font-size: 14px;
+    }
+    @keyframes popIn { 0% { transform: scale(0.5); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
   </style>
 </head>
 <body>
@@ -62,6 +77,13 @@
   <div class="header">
     <div class="balance" id="balance">0</div>
     <div class="income" id="income">0 в секунду</div>
+  </div>
+
+  <!-- Ежедневный бонус -->
+  <div class="daily-bonus" id="daily-bonus">
+    <h4>🎁 Ежедневный бонус!</h4>
+    <p id="daily-text">День 1: +500 очков</p>
+    <button onclick="claimDailyBonus()">Забрать</button>
   </div>
 
   <div class="energy-container">
@@ -89,6 +111,10 @@
       <div class="item-info"><h4>Ускоритель энергии</h4><p>Быстрее восстанавливается</p></div>
       <button class="buy-btn" id="btn-regen" onclick="buyRegen()">Цена: 500</button>
     </div>
+    <div class="item">
+      <div class="item-info"><h4>Расширение бака</h4><p>+50 к максимуму энергии</p></div>
+      <button class="buy-btn" id="btn-max-energy" onclick="buyMaxEnergy()">Цена: 1000</button>
+    </div>
   </div>
 
   <div class="content" id="tab-nft">
@@ -106,34 +132,43 @@
     const tg = window.Telegram?.WebApp;
     if (tg) { tg.ready(); tg.expand(); }
 
-    const MAX_ENERGY = 100;
+    const BASE_MAX_ENERGY = 100;
+    const ENERGY_STEP = 50;
     const REGEN_LEVELS = [3000, 2000, 1000, 500];
     
+    // Награды за 7 дней
+    const DAILY_REWARDS = [500, 1000, 2000, 3500, 5000, 7500, 10000];
+
     let state = {
       score: 0,
-      energy: MAX_ENERGY,
+      energy: BASE_MAX_ENERGY,
       lastUpdate: Date.now(),
       tapPower: 1,
       farmLevel: 0,
       regenLevel: 0,
+      maxEnergyLevel: 0,
       upgradeCost: 50,
       farmCost: 200,
       regenCost: 500,
-      nfts: []
+      maxEnergyCost: 1000,
+      nfts: [],
+      dailyDay: 0,       // Текущий день бонуса (0-6)
+      lastBonusDate: ""  // Дата последнего получения
     };
 
-    const saved = localStorage.getItem('tapEnergyUpgradeState');
+    const saved = localStorage.getItem('tapEnergyUpgradeStateV3');
     if (saved) {
       state = JSON.parse(saved);
       
       const now = Date.now();
       const secondsPassed = Math.floor((now - state.lastUpdate) / 1000);
+      const currentMaxEnergy = BASE_MAX_ENERGY + (state.maxEnergyLevel * ENERGY_STEP);
       
       const regenSpeed = REGEN_LEVELS[state.regenLevel] || 3000;
       const energyToAdd = Math.floor((secondsPassed * 1000) / regenSpeed);
       
       if (energyToAdd > 0) {
-        state.energy = Math.min(MAX_ENERGY, state.energy + energyToAdd);
+        state.energy = Math.min(currentMaxEnergy, state.energy + energyToAdd);
         state.lastUpdate = now;
       }
       
@@ -144,21 +179,73 @@
       if (farmIncomePassed > 0) state.score += farmIncomePassed;
     }
 
+    // Проверка ежедневного бонуса
+    function checkDailyBonus() {
+      const today = new Date().toLocaleDateString('ru-RU');
+      
+      if (state.lastBonusDate === today) {
+        // Уже забирали сегодня
+        document.getElementById('daily-bonus').classList.remove('show');
+        return;
+      }
+
+      // Проверяем, не пропустили ли день
+      if (state.lastBonusDate) {
+        const lastDate = new Date(state.lastBonusDate);
+        const diffTime = Math.abs(new Date() - lastDate);
+        const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+        
+        if (diffDays > 1) {
+          state.dailyDay = 0; // Сброс, если пропустили день
+        }
+      }
+
+      const bonusEl = document.getElementById('daily-bonus');
+      const textEl = document.getElementById('daily-text');
+      
+      textEl.textContent = `День ${state.dailyDay + 1}: +${DAILY_REWARDS[state.dailyDay].toLocaleString('ru-RU')} очков`;
+      bonusEl.classList.add('show');
+    }
+
+    function claimDailyBonus() {
+      const today = new Date().toLocaleDateString('ru-RU');
+      if (state.lastBonusDate === today) return;
+
+      const reward = DAILY_REWARDS[state.dailyDay];
+      state.score += reward;
+      state.lastBonusDate = today;
+      
+      // Переход на следующий день
+      if (state.dailyDay < DAILY_REWARDS.length - 1) {
+        state.dailyDay++;
+      } else {
+        state.dailyDay = 0; // Начинаем заново после 7 дней
+      }
+
+      if (tg) tg.HapticFeedback.notificationOccurred('success');
+      
+      document.getElementById('daily-bonus').classList.remove('show');
+      saveGame();
+      updateUI();
+    }
+
     function saveGame() {
       state.lastUpdate = Date.now();
-      localStorage.setItem('tapEnergyUpgradeState', JSON.stringify(state));
+      localStorage.setItem('tapEnergyUpgradeStateV3', JSON.stringify(state));
     }
 
     function updateUI() {
+      const currentMaxEnergy = BASE_MAX_ENERGY + (state.maxEnergyLevel * ENERGY_STEP);
+      
       let farmIncome = state.farmLevel;
       if (state.nfts.includes(1)) farmIncome = Math.floor(farmIncome * 1.1);
       
       document.getElementById('balance').textContent = state.score.toLocaleString('ru-RU');
       document.getElementById('income').textContent = `${farmIncome} в секунду`;
       
-      const energyPercent = (state.energy / MAX_ENERGY) * 100;
+      const energyPercent = (state.energy / currentMaxEnergy) * 100;
       document.getElementById('energy-fill').style.width = energyPercent + '%';
-      document.getElementById('energy-text').textContent = `${state.energy}/${MAX_ENERGY}`;
+      document.getElementById('energy-text').textContent = `${state.energy}/${currentMaxEnergy}`;
       
       const tapBtn = document.getElementById('tap-button');
       if (state.energy <= 0) tapBtn.classList.add('disabled');
@@ -180,6 +267,10 @@
         btnRegen.textContent = `Цена: ${state.regenCost}`;
         btnRegen.disabled = state.score < state.regenCost;
       }
+
+      const btnMaxEnergy = document.getElementById('btn-max-energy');
+      btnMaxEnergy.textContent = `Цена: ${state.maxEnergyCost}`;
+      btnMaxEnergy.disabled = state.score < state.maxEnergyCost;
 
       [1, 2].forEach(id => {
         if (state.nfts.includes(id)) {
@@ -234,6 +325,20 @@
       }
     }
 
+    function buyMaxEnergy() {
+      if (state.score >= state.maxEnergyCost) {
+        state.score -= state.maxEnergyCost;
+        state.maxEnergyLevel++;
+        state.maxEnergyCost = Math.floor(state.maxEnergyCost * 1.7);
+        
+        const currentMaxEnergy = BASE_MAX_ENERGY + (state.maxEnergyLevel * ENERGY_STEP);
+        state.energy = currentMaxEnergy;
+        
+        if (tg) tg.HapticFeedback.notificationOccurred('success');
+        updateUI();
+      }
+    }
+
     function buyNFT(id, price) {
       if (state.score >= price && !state.nfts.includes(id)) {
         state.score -= price;
@@ -259,14 +364,15 @@
     setInterval(() => {
       let changed = false;
       const now = Date.now();
+      const currentMaxEnergy = BASE_MAX_ENERGY + (state.maxEnergyLevel * ENERGY_STEP);
       const regenSpeed = REGEN_LEVELS[state.regenLevel] || 3000;
 
-      if (state.energy < MAX_ENERGY) {
+      if (state.energy < currentMaxEnergy) {
         const msPassed = now - state.lastUpdate;
         const energyToAdd = Math.floor(msPassed / regenSpeed);
         
         if (energyToAdd > 0) {
-          state.energy = Math.min(MAX_ENERGY, state.energy + energyToAdd);
+          state.energy = Math.min(currentMaxEnergy, state.energy + energyToAdd);
           state.lastUpdate = now - (msPassed % regenSpeed);
           changed = true;
         }
@@ -284,6 +390,8 @@
       if (changed) updateUI();
     }, 1000);
 
+    // Запуск проверки бонуса
+    checkDailyBonus();
     updateUI();
   </script>
 </body>
